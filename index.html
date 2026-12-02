@@ -927,6 +927,11 @@ main:focus, h2[tabindex="-1"]:focus, h1[tabindex="-1"]:focus { outline: none; }
 .paynow .callout a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600; }
 .review.pay-lines div { grid-template-columns: minmax(0, 1fr) auto; }
 
+/* Organizer passcode fields and lock */
+.input.mask { -webkit-text-security: disc; letter-spacing: .12em; }
+.org-links { display: inline-flex; align-items: center; gap: 18px; }
+.org-head .org-links .link { color: inherit; min-height: 44px; padding: 0 2px; }
+
 </style>
 </head>
 <body>
@@ -1341,7 +1346,7 @@ var Core = (function () {
       ecName: '', ecPhone: '', ecRelation: '', shirt: null, shirtSize: '', donationChoice: null, donationOther: '', waiverOk: false, signature: '', photoConsent: false };
   }
   var S = {
-    view: 'home', sheetUrl: '', key: store.get('key', ''), authed: false,
+    view: 'home', sheetUrl: '', key: '', authed: false,
     settings: Core.mergeSettings(store.get('settingsCache', null)), count: null, state: 'open', shirtOpen: true,
     eventLoaded: false, eventError: '',
     form: blankForm(), step: 0, errors: {}, submitting: false, submitError: '', last: null, orgEntry: false,
@@ -1974,6 +1979,18 @@ var Core = (function () {
     get: function (k) { try { var v = sessionStorage.getItem('t31.' + k); if (v != null) return v; } catch (e) { /* not available */ } return sessionMem[k] || ''; },
     set: function (k, v) { sessionMem[k] = v; try { sessionStorage.setItem('t31.' + k, v); } catch (e) { /* kept in memory */ } }
   };
+  /* The sheet passcode is kept only while the app stays open. Earlier versions remembered it on the device; drop that copy. */
+  S.key = session.get('key'); store.del('key');
+  function rememberKey(k) { S.key = k; session.set('key', k); store.set('keyHash', lockHash(k)); }
+  function forgetKey(wrong) { S.key = ''; session.set('key', ''); if (wrong) store.del('keyHash'); }
+  function lockOrg() { session.set('orgOpen', ''); if (orgMode() === 'sheet') forgetKey(false); S.authed = false; S.gateError = ''; S.rosterLoaded = false; }
+  /* Password managers fill and submit saved passwords on their own, which opens the page without typing.
+     A masked text field keeps them out; browsers without masking fall back to a normal password field. */
+  var MASKED = !!(window.CSS && CSS.supports && CSS.supports('-webkit-text-security', 'disc'));
+  function codeInput(id, extra) {
+    return '<input class="input' + (MASKED ? ' mask' : '') + '" id="' + id + '" ' +
+      (MASKED ? 'type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other"' : 'type="password" autocomplete="off"') + (extra || '') + '>';
+  }
   function enterOrg() {
     var mode = orgMode();
     if (mode === 'setup') { S.authed = false; return; }
@@ -1989,14 +2006,14 @@ var Core = (function () {
       S.checking = false;
       if (res.ok) { S.authed = true; loadRoster(); }
       else if (res.error === 'network' && store.get('cache', null)) { S.authed = true; S.offline = true; loadRoster(); }
-      else { if (res.error !== 'network') { S.key = ''; store.del('key'); } S.gateError = errText(res); }
+      else { if (res.error !== 'network') forgetKey(res.error === 'bad_passcode'); S.gateError = errText(res); }
       if (S.view === 'organizer') render();
     });
   }
   function redrawOrg() { if (S.authed) renderOrgBody(); else renderOrg(); }
   function connectForm() {
     return '<form id="connect" novalidate><div class="field' + (S.connectError ? ' bad' : '') + '"><label for="c-url">Web app URL</label><input class="input" id="c-url" inputmode="url" autocapitalize="none" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"' + (S.connectError ? ' aria-invalid="true" aria-describedby="e-connect"' : '') + '>' + (S.connectError ? '<p class="err" id="e-connect">' + esc(S.connectError) + '</p>' : '') + '</div>' +
-      '<div class="field"><label for="c-key">Passcode</label><input class="input" id="c-key" type="password" autocomplete="off"></div>' +
+      '<div class="field"><label for="c-key">Passcode</label>' + codeInput('c-key') + '</div>' +
       '<div class="rowbtns"><button class="btn" type="submit"' + (S.connecting ? ' disabled' : '') + '>' + (S.connecting ? 'Connecting…' : 'Connect sheet') + '</button></div></form>';
   }
   function setupSteps() {
@@ -2012,9 +2029,9 @@ var Core = (function () {
   function renderGate() {
     var mode = orgMode(), head = '<div class="gate" role="main"><div class="wrap"><a class="flow-back" href="#home">← Event page</a><h1>Organizer sign-in</h1>';
     if (mode === 'sheet') {
-      app.innerHTML = head + '<p class="lede">Enter the passcode you set in the Google Sheet script.</p>' +
-        '<form id="gate" novalidate><div class="field' + (S.gateError ? ' bad' : '') + '"><label for="pass">Passcode</label>' +
-        '<input class="input" id="pass" type="password" autocomplete="current-password"' + (S.gateError ? ' aria-invalid="true" aria-describedby="e-gate"' : '') + '>' + (S.gateError ? '<p class="err" id="e-gate">' + esc(S.gateError) + '</p>' : '') + '</div>' +
+      app.innerHTML = head + '<p class="lede">Enter the passcode you set in the Google Sheet script. This page asks for it every time the app is opened.</p>' +
+        '<form id="gate" novalidate><div class="field' + (S.gateError ? ' bad' : '') + '"><label for="gatecode">Passcode</label>' +
+        codeInput('gatecode', S.gateError ? ' aria-invalid="true" aria-describedby="e-gate"' : '') + (S.gateError ? '<p class="err" id="e-gate">' + esc(S.gateError) + '</p>' : '') + '</div>' +
         '<div class="nav solo"><button class="btn" type="submit"' + (S.checking ? ' disabled' : '') + '>' + (S.checking ? 'Checking…' : 'Sign in') + '</button></div></form></div></div>';
       return;
     }
@@ -2028,8 +2045,8 @@ var Core = (function () {
     var has = !!store.get('orgPass', '');
     app.innerHTML = head + '<p class="lede">' + (has ? 'Enter your organizer passcode.' : 'Create a passcode to lock the organizer area on this device. You’ll need it each time you come back.') + '</p>' +
       '<form id="devgate" novalidate><div class="field' + (S.gateError ? ' bad' : '') + '"><label for="dp">' + (has ? 'Passcode' : 'New passcode') + '</label>' +
-      '<input class="input" id="dp" type="password" autocomplete="' + (has ? 'current-password' : 'new-password') + '"' + (S.gateError ? ' aria-invalid="true" aria-describedby="e-gate"' : '') + '>' + (S.gateError ? '<p class="err" id="e-gate">' + esc(S.gateError) + '</p>' : '') + '</div>' +
-      (has ? '' : '<div class="field"><label for="dp2">Type it again</label><input class="input" id="dp2" type="password" autocomplete="new-password"></div>') +
+      codeInput('dp', S.gateError ? ' aria-invalid="true" aria-describedby="e-gate"' : '') + (S.gateError ? '<p class="err" id="e-gate">' + esc(S.gateError) + '</p>' : '') + '</div>' +
+      (has ? '' : '<div class="field"><label for="dp2">Type it again</label>' + codeInput('dp2') + '</div>') +
       '<div class="nav solo"><button class="btn" type="submit">' + (has ? 'Unlock' : 'Create passcode') + '</button></div></form>' +
       (has ? '<p class="hint" style="margin-top:18px"><button type="button" class="link" data-act="reset-device">Forgot it? Erase this device’s organizer data</button></p>' : '') +
       '<p class="hint" style="margin-top:14px">Once a Google Sheet is connected, the sheet’s own passcode protects the organizer area on every device.</p></div></div>';
@@ -2047,7 +2064,7 @@ var Core = (function () {
         S.offline = true;
         if (cache) { S.roster = cache.rows; S.rosterLoaded = true; S.cacheAt = cache.at; }
       } else {
-        if (res.error === 'bad_passcode') { S.authed = false; S.key = ''; store.del('key'); S.gateError = errText(res); }
+        if (res.error === 'bad_passcode') { S.authed = false; forgetKey(true); S.gateError = errText(res); }
         else toast(errText(res), true);
       }
       S.localWaiting = S.sheetUrl ? Core.activeCount(store.get('regs', [])) : 0;
@@ -2108,7 +2125,7 @@ var Core = (function () {
   function renderOrg() {
     if (!S.authed) return renderGate();
     var s = syncLabel(), tabs = [['people', 'People'], ['checkin', 'Check-in'], ['shirts', 'Payments'], ['settings', 'Settings']];
-    app.innerHTML = '<header class="org-head on-dark"><div class="wrap wrap-wide"><div class="row"><h1>Organizer</h1><a href="#home">Event page</a></div>' +
+    app.innerHTML = '<header class="org-head on-dark"><div class="wrap wrap-wide"><div class="row"><h1>Organizer</h1><span class="org-links"><button type="button" class="link" data-act="lock-org">Lock</button><a href="#home">Event page</a></span></div>' +
       '<button class="sync ' + s[0] + '" id="sync" data-act="sync"><i></i><span>' + esc(s[1]) + '</span></button>' +
       '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div></header>' +
       '<div class="org-body" role="main"><div class="wrap wrap-wide" id="orgbody"></div></div>';
@@ -2233,7 +2250,7 @@ var Core = (function () {
     } else {
       sheetCard = '<div class="card"><h2>Collect sign-ups in a Google Sheet</h2><p>Right now sign-ups are saved only on this device. Connect a Google Sheet so guests can register from their own phones and everything lands in one private spreadsheet.</p>' +
         setupSteps() + connectForm() + '</div>' +
-        '<div class="card"><h2>Organizer passcode</h2><p>This device asks for your passcode whenever the organizer area is opened in a new session.</p><div class="rowbtns"><button type="button" class="btn btn-small btn-line" data-act="lock-org">Lock now</button></div></div>';
+        '<div class="card"><h2>Organizer passcode</h2><p>This device asks for your passcode every time the app is opened, and after 10 minutes away from it.</p><div class="rowbtns"><button type="button" class="btn btn-small btn-line" data-act="lock-org">Lock now</button></div></div>';
     }
     return '<form class="card" id="settings" style="margin-top:0" novalidate><h2>Event details</h2><p>These show on the event page and in the registration form. Leave the date and venue empty until the park confirms them.</p>' +
       setInput('eventDate', 'Event date', 'placeholder="Saturday, February 20, 2027"', 'Shown as “February 2027, to be announced” while empty.') +
@@ -2730,12 +2747,14 @@ var Core = (function () {
       render(); return loadRoster();
     }
     if (id === 'gate') {
-      var key = document.getElementById('pass').value;
+      var key = document.getElementById('gatecode').value;
       if (!key) { S.gateError = 'Enter the passcode.'; return renderOrg(); }
       S.checking = true; S.gateError = ''; renderOrg();
       return remote('ping', { key: key }).then(function (res) {
         S.checking = false;
-        if (res.ok) { S.key = key; store.set('key', key); S.authed = true; S.rosterLoaded = false; loadRoster(); }
+        if (res.ok) { rememberKey(key); S.authed = true; S.rosterLoaded = false; loadRoster(); }
+        /* No signal on race morning: a device that has signed in before can still unlock its saved list. */
+        else if (res.error === 'network' && store.get('cache', null) && store.get('keyHash', '') === lockHash(key)) { S.key = key; session.set('key', key); S.authed = true; S.offline = true; S.rosterLoaded = false; loadRoster(); }
         else S.gateError = errText(res);
         if (S.view === 'organizer') render();
       });
@@ -2759,7 +2778,7 @@ var Core = (function () {
       return remote('ping', { key: k }).then(function (res) {
         S.connecting = false;
         if (!res.ok) { S.sheetUrl = ''; S.connectError = errText(res); return redrawOrg(); }
-        S.key = k; store.set('key', k); store.set('sheetUrl', url); S.authed = true; S.rosterLoaded = false; S.pending = []; store.set('pending', []);
+        rememberKey(k); store.set('sheetUrl', url); S.authed = true; S.rosterLoaded = false; S.pending = []; store.set('pending', []);
         toast('Google Sheet connected');
         render(); loadRoster(); loadEvent();
       });
@@ -2828,7 +2847,7 @@ var Core = (function () {
       return openDlg();
     }
     if (act === 'try-form') { store.set('tryForm', !store.get('tryForm', false)); toast(store.get('tryForm', false) ? 'The sign-up form is open on this device only' : 'Form closed on this device'); return redrawOrg(); }
-    if (act === 'lock-org') { session.set('orgOpen', ''); S.authed = false; S.gateError = ''; return render(); }
+    if (act === 'lock-org') { lockOrg(); return render(); }
     if (act === 'reset-device') {
       if (!t.getAttribute('data-sure')) { t.setAttribute('data-sure', '1'); t.textContent = 'Tap again to erase sign-ups and settings saved on this device'; return; }
       store.del('orgPass'); store.del('regs'); store.del('settings'); session.set('orgOpen', ''); S.roster = []; S.rosterLoaded = false; S.gateError = '';
@@ -2883,7 +2902,7 @@ var Core = (function () {
     if (act === 'csv') return download(t.getAttribute('data-kind') === 'bibs' ? 'thirty-one-run-bib-list.csv' : 'thirty-one-run-participants.csv', csv(t.getAttribute('data-kind')));
     if (act === 'csv-copy') return copyText(csv(t.getAttribute('data-kind')), 'Copied. Paste into cell A1 of a spreadsheet.');
     if (act === 'disconnect' || act === 'signout') {
-      store.del('key'); store.del('cache'); store.del('pending'); S.key = ''; S.authed = false; S.pending = []; S.roster = []; S.rosterLoaded = false;
+      forgetKey(true); store.del('cache'); store.del('pending'); S.authed = false; S.pending = []; S.roster = []; S.rosterLoaded = false;
       if (act === 'disconnect') { store.del('sheetUrl'); S.sheetUrl = ''; S.eventLoaded = false; loadEvent(); toast('Disconnected from the sheet on this device.'); location.hash = '#organizer'; route(); }
       else { location.hash = '#home'; }
       return;
@@ -2914,6 +2933,13 @@ var Core = (function () {
   /* ---------------- start ---------------- */
   route();
   loadEvent();
+  /* Away from the app for 10 minutes with the organizer area open: lock it. */
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && S.authed && Date.now() - hiddenAt > 10 * 60 * 1000) { lockOrg(); if (S.view === 'organizer') render(); }
+    hiddenAt = 0;
+  });
 })();
 
 </script>
