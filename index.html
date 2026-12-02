@@ -1490,6 +1490,11 @@ var Core = (function () {
     }).join('') + '</ul><a class="btn btn-gold btn-block" href="#me" style="margin-top:12px">Open my dashboard' + ARROW + '</a>' + (canRegister() ? '<p class="hero-find"><a href="#register">Register another person</a></p>' : '') + '</div>';
   }
   /* ---------------- payments: links out to the organizer's own checkout ---------------- */
+  /* A payment link set in Organizer > Settings wins; otherwise the one built into config.js is used. */
+  function payLink(key) {
+    var v = S.settings[key] || (window.T31_CONFIG && window.T31_CONFIG[key]) || '';
+    return /^https:\/\/[^\s"'<>]+$/.test(v) ? v : '';
+  }
   function payUrl(tpl, amount, reg) {
     if (!/^https:\/\//.test(tpl || '')) return '';
     var n = Core.money(amount), amt = n > 0 ? String(n % 1 ? n.toFixed(2) : n) : '';
@@ -1499,7 +1504,7 @@ var Core = (function () {
   }
   function payButton(tpl, amount, label, reg) {
     var u = payUrl(tpl, amount, reg);
-    return u ? '<a class="btn btn-gold btn-block" href="' + esc(u) + '" target="_blank" rel="noopener">' + label + ARROW + '<span class="sr"> (opens secure checkout in a new tab)</span></a>' : '';
+    return u ? '<a class="btn btn-gold btn-block" href="' + esc(u) + '" target="_blank" rel="noopener">' + label + ARROW + '<span class="sr"> (opens the payment page in a new tab)</span></a>' : '';
   }
   function giftPitch(s) { return s.donationPitch ? esc(s.donationPitch) : 'The run is free for everyone. If you’d like to give, any amount is welcome.'; }
 
@@ -1565,9 +1570,9 @@ var Core = (function () {
       '</div>';
     if (key === 'give') {
       var sug = suggestedGift();
-      return '<p class="lede-in">' + giftPitch(s) + '</p>' + (s.donationLink
+      return '<p class="lede-in">' + giftPitch(s) + '</p>' + (payLink('donationLink')
         ? '<div class="field"><label for="give-amount">Amount in dollars</label><div class="money"><span aria-hidden="true">$</span><input class="input" id="give-amount" inputmode="decimal" autocomplete="off" value="' + (sug ? esc(sug) : '') + '"></div><p class="err" id="give-err" hidden>Enter a dollar amount, like 25.</p></div>' +
-          '<div class="rowbtns"><button type="button" class="btn btn-gold btn-block" data-act="give-now">Give now' + ARROW + '</button></div><p class="hint">Opens secure checkout in a new tab.</p>'
+          '<div class="rowbtns"><button type="button" class="btn btn-gold btn-block" data-act="give-now">Give now' + ARROW + '</button></div><p class="hint">Opens the payment page in a new tab.</p>'
         : '<p class="callout">' + giftNote(s) + '</p>' + (canRegister() ? '<p class="hint">You can also add a donation when you register.</p>' : ''));
     }
     if (key === 'plan') return '<p class="lede-in">Everyone who registers gets an 8-week plan with three sessions a week, at three levels: walk, walk/jog, and run. Tick off workouts as you go and watch your progress build toward race day.</p>' +
@@ -1690,7 +1695,7 @@ var Core = (function () {
           '<div class="chips" role="group" aria-label="Quick amounts">' + [10, 20, 50, 100].map(function (n) { return '<button type="button" class="chip" data-act="gift-chip" data-n="' + n + '">$' + n + '</button>'; }).join('') + '</div></div>' : '') +
         gift('none', 'Not this time', '', 'quiet') + '</div>' +
         errLine('donation') + '</div>' +
-        (f.donationChoice === 'set' || f.donationChoice === 'other' ? '<p class="callout">' + (s.donationLink ? 'You’ll get a secure pay button as soon as you finish registering.' : giftNote(s)) + '</p>' : '');
+        (f.donationChoice === 'set' || f.donationChoice === 'other' ? '<p class="callout">' + (payLink('donationLink') ? 'You’ll get a pay button as soon as you finish registering.' : giftNote(s)) + '</p>' : '');
     } else if (step === 'waiver') {
       h = '<h1 tabindex="-1">Waiver and photos</h1><p class="lede">Read the acknowledgment below, then sign by typing ' + (f.ageCategory === 'Under 18' ? 'the parent or guardian’s' : 'your') + ' full name.</p>' +
         '<div class="waiver" tabindex="0" role="region" aria-label="Waiver text">' + esc(s.waiverText) + '</div>' +
@@ -1832,8 +1837,8 @@ var Core = (function () {
     var r = S.last.reg, s = S.settings, items = [];
     if (S.last.shirtClosed) items.push('<li><b>Shirt orders have closed,</b> so this registration was saved without one.</li>');
     if (r.shirt) items.push('<li><b>Shirt, size ' + esc(r.shirtSize) + '.</b> ' + (shirtFree(s) ? 'It’s free. Pick it up at check-in.' : r.shirtPaid ? 'Paid.' : (s.payNote ? esc(s.payNote) : 'The organizer will send payment details. Shirts are ordered once paid.')) + '</li>');
-    var payGift = r.donation > 0 && !r.donationPaid ? payButton(s.donationLink, r.donation, 'Give ' + esc(Core.moneyText(r.donation)) + ' now', r) : '';
-    var payShirt = r.shirt && !r.shirtPaid && !shirtFree(s) && s.shirtPrice ? payButton(s.shirtLink, s.shirtPrice, 'Pay for my shirt', r) : '';
+    var payGift = r.donation > 0 && !r.donationPaid ? payButton(payLink('donationLink'), r.donation, 'Give ' + esc(Core.moneyText(r.donation)) + ' now', r) : '';
+    var payShirt = r.shirt && !r.shirtPaid && !shirtFree(s) && s.shirtPrice ? payButton(payLink('shirtLink'), s.shirtPrice, 'Pay for my shirt', r) : '';
     if (r.donation > 0) items.push('<li><b>Donation, ' + esc(Core.moneyText(r.donation)) + '.</b> Thank you. ' + (r.donationPaid ? 'Received.' : (payGift ? 'Use the button above to complete it.' : giftNote(s))) + '</li>');
     items.push('<li><b>Race-week details</b> come by email: where to park, when to arrive, and the course.</li>');
     items.push('<li><b>On race morning,</b> pick up this bib at check-in' + (s.checkInTime ? ' from ' + esc(s.checkInTime) : '') + ' and pin it to your front.</li>');
@@ -1843,7 +1848,7 @@ var Core = (function () {
       '<h1 tabindex="-1">' + (S.last.duplicate ? esc(r.firstName) + ' is <em>already in.</em>' : (S.last.org ? esc(r.firstName) + ' is <em>registered.</em>' : 'You’re in, <em>' + esc(r.firstName) + '.</em>')) + '</h1>' +
       '<p>' + (S.last.duplicate ? 'This person was registered earlier, so nothing new was added. Here’s the bib on file.' : 'Bib ' + esc(bibNo(r.bib)) + ' is ' + (S.last.org ? 'theirs' : 'yours') + ' for ' + ({ Run: 'running', Jog: 'jogging', Walk: 'walking' }[r.participation] || 'covering') + ' 3.1 miles.') + '</p>' +
       '<p class="code">Confirmation code <b>' + esc(r.id) + '</b></p>' +
-      (payGift || payShirt ? '<div class="paynow">' + payGift + payShirt + '<p class="hint">Opens secure checkout in a new tab.</p></div>' : '') +
+      (payGift || payShirt ? '<div class="paynow">' + payGift + payShirt + '<p class="hint">Opens the payment page in a new tab.</p></div>' : '') +
       (S.last.org ? '' : '<a class="btn btn-gold btn-block" href="#me" data-act="clear-last" style="margin-top:18px">Start getting ready' + ARROW + '</a>') +
       '<ul class="next">' + items.join('') + '</ul>' +
       '<div class="hero-actions"><button class="btn" data-act="another">' + (S.last.org ? 'Add another person' : 'Register another person') + '</button>' +
@@ -2175,7 +2180,7 @@ var Core = (function () {
       setInput('donationAmount', 'Suggested donation ($)', 'inputmode="decimal" placeholder="32"', 'Guests can also enter any other amount. Leave empty to offer only “choose an amount”.') +
       '<div class="field"><label for="s-donationNote">How to give, and what it supports</label><textarea class="textarea" id="s-donationNote" data-s="donationNote" placeholder="Example: donations go toward … Send by Zelle to … or bring cash on race morning.">' + esc(s.donationNote) + '</textarea><p class="hint">Shown to anyone who chooses to donate. This app records the pledge; it doesn’t take payment.</p></div>' +
       '<div class="field"><label for="s-donationPitch">Why give? One or two sentences</label><textarea class="textarea" id="s-donationPitch" data-s="donationPitch" placeholder="Say what donations go toward. Shown on the donation step and the Give card.">' + esc(s.donationPitch) + '</textarea></div>' +
-      setInput('donationLink', 'Donation payment link', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'A checkout link from your payment account (Stripe, PayPal, and similar). Guests get a pay button that opens it. If your link accepts an amount, put {amount} where it goes, for example https://paypal.me/yourname/{amount}.') +
+      setInput('donationLink', 'Donation payment link', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'A link from your payment account (Cash App, Stripe, PayPal, and similar). Guests get a pay button that opens it. If your link accepts an amount, put {amount} where it goes.' + (window.T31_CONFIG && window.T31_CONFIG.donationLink ? ' Leave empty to use the built-in link: ' + esc(window.T31_CONFIG.donationLink) : '')) +
       setInput('shirtLink', 'Shirt payment link', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'Optional. Same idea, for the shirt price.') +
       setInput('contact', 'Contact line for questions', 'placeholder="Text Dae at …"', 'Shown publicly at the bottom of the event page.') +
       '<div class="field"><label for="s-waiverText">Waiver text</label><textarea class="textarea" id="s-waiverText" data-s="waiverText" style="min-height:180px;font-size:14px">' + esc(s.waiverText) + '</textarea><p class="hint">This is a starting draft. Have it reviewed, and add any wording Metro Parks or your insurer requires, before opening registration.</p></div>' +
@@ -2456,7 +2461,7 @@ var Core = (function () {
     } else {
       next = '<section class="card next-up" aria-label="Next workout"><p class="caps eyebrow">Training</p><h2>' + (cw === 9 ? 'The plan is complete' : 'Every workout is done') + '</h2><p>' + (cw === 9 ? 'Thanks for getting ready with us.' : 'All that’s left is race day.') + '</p></section>';
     }
-    var owes = reg.donation > 0 && !reg.donationPaid ? payButton(s.donationLink, reg.donation, 'Complete my ' + esc(Core.moneyText(reg.donation)) + ' donation', reg) : '';
+    var owes = reg.donation > 0 && !reg.donationPaid ? payButton(payLink('donationLink'), reg.donation, 'Complete my ' + esc(Core.moneyText(reg.donation)) + ' donation', reg) : '';
     function tile(href, icon, title, sub, ext) {
       return '<li><a class="tile" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + ICONS[icon] + '<b>' + title + '</b><span>' + sub + '</span></a></li>';
     }
@@ -2533,8 +2538,8 @@ var Core = (function () {
     if (reg.shirt) items.push('<li><b>Shirt:</b> size ' + esc(reg.shirtSize) + (shirtFree(s) ? '' : reg.shirtPaid ? ' · paid' : ' · not yet paid') + '</li>');
     if (reg.donation > 0) items.push('<li><b>Donation:</b> ' + esc(Core.moneyText(reg.donation)) + (reg.donationPaid ? ' · received, thank you' : ' · pledged') + '</li>');
     items.push('<li><b>Race morning:</b> pick up this bib at check-in' + (s.checkInTime ? ' from ' + esc(s.checkInTime) : '') + ' and pin it to your front.</li>');
-    var pay = (reg.donation > 0 && !reg.donationPaid ? payButton(s.donationLink, reg.donation, 'Complete my ' + esc(Core.moneyText(reg.donation)) + ' donation', reg) : '') +
-      (reg.shirt && !reg.shirtPaid && !shirtFree(s) && s.shirtPrice ? payButton(s.shirtLink, s.shirtPrice, 'Pay for my shirt', reg) : '');
+    var pay = (reg.donation > 0 && !reg.donationPaid ? payButton(payLink('donationLink'), reg.donation, 'Complete my ' + esc(Core.moneyText(reg.donation)) + ' donation', reg) : '') +
+      (reg.shirt && !reg.shirtPaid && !shirtFree(s) && s.shirtPrice ? payButton(payLink('shirtLink'), s.shirtPrice, 'Pay for my shirt', reg) : '');
     app.innerHTML = previewStrip() + topbar() + '<main class="pp" id="main"><div class="wrap">' + whoSwitch() +
       '<p class="caps eyebrow">' + esc(reg.firstName + ' ' + reg.lastName) + '</p><h1 tabindex="-1">My bib</h1>' + bibHTML(reg.bib, reg.firstName) +
       '<p class="code bib-code">Confirmation code <b>' + esc(reg.id) + '</b></p>' + (pay ? '<div class="paynow">' + pay + '</div>' : '') +
@@ -2715,8 +2720,8 @@ var Core = (function () {
       var amt = document.getElementById('give-amount'), bad = document.getElementById('give-err');
       if (!(Core.money(amt.value) > 0)) { bad.hidden = false; amt.setAttribute('aria-invalid', 'true'); amt.setAttribute('aria-describedby', 'give-err'); return amt.focus(); }
       bad.hidden = true;
-      var win = window.open(payUrl(S.settings.donationLink, amt.value, me()), '_blank', 'noopener');
-      if (!win) location.href = payUrl(S.settings.donationLink, amt.value, me());
+      var win = window.open(payUrl(payLink('donationLink'), amt.value, me()), '_blank', 'noopener');
+      if (!win) location.href = payUrl(payLink('donationLink'), amt.value, me());
       return;
     }
     if (act === 'jump' || act === 'skip') {
