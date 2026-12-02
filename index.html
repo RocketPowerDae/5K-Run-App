@@ -916,6 +916,8 @@ main:focus, h2[tabindex="-1"]:focus, h1[tabindex="-1"]:focus { outline: none; }
   .hero.hero-app { padding-top: clamp(150px, 47vw, 330px); background: linear-gradient(to bottom, transparent 0, rgba(23, 23, 23, .25) 30vw, #171717 53vw), var(--portrait-art) center top / 100% auto no-repeat, #171717; }
 }
 
+.mine + .hero-actions, .hero-actions + .mine { margin-top: 14px; }
+
 </style>
 </head>
 <body>
@@ -1428,8 +1430,9 @@ var Core = (function () {
   var ARROW = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function heroCTA() {
     var s = S.settings, main, status;
-    var details = '';
-    if (S.mine.length) return '';
+    /* Paying is one tap from the first screen. */
+    var details = s.donationsOn === 'yes' ? '<button type="button" class="btn btn-line" data-act="info" data-key="give">Donate</button>' : '';
+    if (S.mine.length) return details ? '<div class="hero-actions">' + details + '</div>' : '';
     var find = '<p class="hero-find"><a href="#find">Already registered? Find my bib</a></p>';
     function off(label) { return '<span class="btn btn-off">' + label + '</span>'; }
     if (!formLive()) {
@@ -1524,7 +1527,7 @@ var Core = (function () {
     list.push(['merch', 'medal', 'What you take home', s.shirtsOn === 'yes' ? 'Finisher medal and optional shirt' : 'A finisher medal for everyone']);
     list.push(['plan', 'plan', 'Get ready', '8-week plan for walkers, joggers, and runners']);
     list.push(['dates', 'route', 'Dates to know', s.regCloses ? 'Register by ' + shortDate(s.regCloses) : 'Key deadlines']);
-    if (s.donationsOn === 'yes') list.push(['give', 'heart', 'Give', 'Optional. Any amount is welcome.']);
+    if (s.donationsOn === 'yes') list.push(['give', 'heart', 'Donate', payLink('donationLink') ? 'Pay in a tap. Any amount is welcome.' : 'Optional. Any amount is welcome.']);
     list.push(['faq', 'help', 'Good to know', 'Pace, timing, kids, weather, privacy']);
     return list;
   }
@@ -1572,7 +1575,7 @@ var Core = (function () {
       var sug = suggestedGift();
       return '<p class="lede-in">' + giftPitch(s) + '</p>' + (payLink('donationLink')
         ? '<div class="field"><label for="give-amount">Amount in dollars</label><div class="money"><span aria-hidden="true">$</span><input class="input" id="give-amount" inputmode="decimal" autocomplete="off" value="' + (sug ? esc(sug) : '') + '"></div><p class="err" id="give-err" hidden>Enter a dollar amount, like 25.</p></div>' +
-          '<div class="rowbtns"><button type="button" class="btn btn-gold btn-block" data-act="give-now">Give now' + ARROW + '</button></div><p class="hint">Opens the payment page in a new tab.</p>'
+          '<div class="rowbtns"><button type="button" class="btn btn-gold btn-block" data-act="give-now">Donate now' + ARROW + '</button></div><p class="hint">Opens the payment page in a new tab.</p>'
         : '<p class="callout">' + giftNote(s) + '</p>' + (canRegister() ? '<p class="hint">You can also add a donation when you register.</p>' : ''));
     }
     if (key === 'plan') return '<p class="lede-in">Everyone who registers gets an 8-week plan with three sessions a week, at three levels: walk, walk/jog, and run. Tick off workouts as you go and watch your progress build toward race day.</p>' +

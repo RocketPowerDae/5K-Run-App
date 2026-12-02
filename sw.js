@@ -1,5 +1,5 @@
 /* The Thirty-One Run: keeps the app opening when the connection is poor or gone. */
-const CACHE = 't31-5883f4180a';
+const CACHE = 't31-0af2c3a7da';
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "fonts/montserrat-latin-400-normal.woff2", "fonts/montserrat-latin-500-normal.woff2", "fonts/montserrat-latin-600-normal.woff2", "fonts/montserrat-latin-700-normal.woff2", "fonts/montserrat-latin-800-normal.woff2", "fonts/montserrat-latin-900-normal.woff2", "fonts/playfair-display-latin-400-italic.woff2", "fonts/playfair-display-latin-500-italic.woff2", "fonts/playfair-display-latin-500-normal.woff2", "fonts/playfair-display-latin-600-italic.woff2", "fonts/playfair-display-latin-600-normal.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "img/31-runner.jpg", "img/medals.jpg", "img/portrait.jpg", "img/share.jpg", "img/shirt.jpg"];
 
 self.addEventListener('install', (event) => {
@@ -25,7 +25,8 @@ self.addEventListener('fetch', (event) => {
   if (fresh) {
     // Newest copy when online; saved copy when not.
     event.respondWith(
-      fetch(req).then((res) => {
+      // Ask the server every time, so an updated app shows up on the next open.
+      fetch(req.url, { cache: 'no-cache' }).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(page ? 'index.html' : req, copy)); }
         return res;
       }).catch(() => caches.match(page ? 'index.html' : req).then((hit) => hit || Response.error()))
