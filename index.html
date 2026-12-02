@@ -952,6 +952,12 @@ main:focus, h2[tabindex="-1"]:focus, h1[tabindex="-1"]:focus { outline: none; }
 .set-save .btn { flex: 0 1 280px; }
 #set-dirty { font-size: 13px; font-weight: 600; color: var(--gold-ink); }
 
+/* Payment rows: the name keeps its room and never breaks letter by letter */
+.checkrow { grid-template-columns: minmax(32px, 44px) minmax(118px, 1fr) minmax(0, auto); }
+.checkrow .who b { overflow-wrap: normal; word-break: normal; }
+.checkrow > .btn { white-space: normal; max-width: 132px; line-height: 1.25; }
+.table th.n:last-child, .table td.n:last-child { padding-right: 6px; }
+
 </style>
 </head>
 <body>
@@ -1571,6 +1577,8 @@ var Core = (function () {
     if (shirtFree(S.settings) || reg.shirtPaid) return true;
     return shirtCost(reg.donation) === 0 && reg.donation > 0 && !!reg.donationPaid;
   }
+  /* Short status for lists: '' when settled or free, otherwise why it is not. */
+  function shirtFlag(reg) { return !reg.shirt || shirtSettled(reg) ? '' : (shirtLapsed(reg) ? 'cancelled' : 'unpaid'); }
   /* A shirt not paid for by the order deadline is treated as cancelled. Marking it paid brings it back. */
   function shirtLapsed(reg) {
     var d = S.settings.shirtDeadline;
@@ -2021,7 +2029,7 @@ var Core = (function () {
     if (S.findResults) {
       out = S.findResults.length
         ? '<ul class="next" style="margin-top:22px">' + S.findResults.map(function (r, i) {
-            return '<li style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span><b>Bib ' + esc(bibNo(r.bib)) + '</b> · ' + esc(r.firstName + ' ' + r.lastName) + '<br><span class="hint">' + esc(r.participation) + (r.shirt ? ' · Shirt ' + esc(r.shirtSize) + (shirtFree(S.settings) ? '' : r.shirtPaid ? ' (paid)' : ' (not yet paid)') : '') + (r.donation > 0 ? ' · Donation ' + esc(Core.moneyText(r.donation)) + (r.donationPaid ? ' (received)' : '') : '') + '</span></span>' +
+            return '<li style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span><b>Bib ' + esc(bibNo(r.bib)) + '</b> · ' + esc(r.firstName + ' ' + r.lastName) + '<br><span class="hint">' + esc(r.participation) + (r.shirt ? ' · Shirt ' + esc(r.shirtSize) + (shirtFree(S.settings) ? '' : shirtSettled(r) ? (r.shirtPaid ? ' (paid)' : ' (included with donation)') : shirtLapsed(r) ? ' (order cancelled)' : ' (not yet paid)') : '') + (r.donation > 0 ? ' · Donation ' + esc(Core.moneyText(r.donation)) + (r.donationPaid ? ' (received)' : '') : '') + '</span></span>' +
               '<span class="found-acts"><button type="button" class="link" data-act="show-found" data-i="' + i + '">View bib</button><button type="button" class="btn btn-small" data-act="claim" data-i="' + i + '">This is me</button></span></li>';
           }).join('') + '</ul>'
         : '<p class="callout">No registration uses that email address. Check the spelling, or register from the event page.</p>';
@@ -2257,7 +2265,7 @@ var Core = (function () {
         var tags = '';
         if (!Core.isActive(r)) tags += '<span class="tag warn">Cancelled</span>';
         else {
-          if (r.shirt) tags += '<span class="tag ' + (shirtFree(S.settings) ? '' : r.shirtPaid ? 'good' : 'warn') + '">Shirt ' + esc(r.shirtSize) + (r.shirtPaid || shirtFree(S.settings) ? '' : ' unpaid') + '</span>';
+          if (r.shirt) tags += '<span class="tag ' + (shirtFree(S.settings) ? '' : shirtFlag(r) ? 'warn' : 'good') + '">Shirt ' + esc(r.shirtSize) + (shirtFlag(r) ? ' ' + shirtFlag(r) : '') + '</span>';
           if (r.donation > 0) tags += '<span class="tag ' + (r.donationPaid ? 'good' : 'warn') + '">Gift ' + esc(Core.moneyText(r.donation)) + (r.donationPaid ? '' : ' pending') + '</span>';
           if (!r.photoConsent) tags += '<span class="tag">No photos</span>';
           if (r.checkedIn) tags += '<span class="tag good">Checked in</span>';
@@ -2271,7 +2279,7 @@ var Core = (function () {
       if (!rows.length) { el.innerHTML = '<div class="empty"><p>No one matches “' + esc(S.q) + '”. Use “Walk-up” to register someone on the spot.</p></div>'; return; }
       el.innerHTML = '<div class="people">' + rows.map(function (r) {
         return '<div class="checkrow' + (r.checkedIn ? ' in' : '') + '"><button class="link no" style="text-decoration:none;font-weight:800;font-size:17px" data-act="person" data-id="' + esc(r.id) + '" aria-label="' + esc(bibNo(r.bib)) + ', details for ' + esc(r.firstName + ' ' + r.lastName) + '">' + esc(bibNo(r.bib)) + '</button>' +
-          '<span class="who"><b>' + esc(r.firstName + ' ' + r.lastName) + '</b><span style="font-size:13px;color:var(--taupe-ink)">' + esc(r.participation) + (r.shirt ? ' · Shirt ' + esc(r.shirtSize) + (r.shirtPaid || shirtFree(S.settings) ? '' : ' (unpaid)') : '') + (r.photoConsent ? '' : ' · No photos') + '</span></span>' +
+          '<span class="who"><b>' + esc(r.firstName + ' ' + r.lastName) + '</b><span style="font-size:13px;color:var(--taupe-ink)">' + esc(r.participation) + (r.shirt ? ' · Shirt ' + esc(r.shirtSize) + (shirtFlag(r) ? ' (' + shirtFlag(r) + ')' : '') : '') + (r.photoConsent ? '' : ' · No photos') + '</span></span>' +
           '<span class="acts">' + (r.checkedIn
             ? '<button class="btn btn-small btn-line" data-act="uncheck" data-id="' + esc(r.id) + '">Undo</button>' + (r.shirt && !r.shirtGiven ? '<button class="btn btn-small" data-act="shirt-given" data-id="' + esc(r.id) + '">Give shirt</button>' : '')
             : '<button class="btn btn-small btn-in" data-act="checkin" data-id="' + esc(r.id) + '">Check in</button>') + '</span></div>';
@@ -2297,7 +2305,7 @@ var Core = (function () {
       '<div class="rowbtns"><button class="btn btn-small btn-line" data-act="copy-shirts">' + (free ? 'Copy order summary' : 'Copy paid order summary') + '</button></div></div>' +
       (free ? '' : '<div class="card"><h2>Waiting on shirt payment</h2>' + (unpaid.length ? (dl ? '<p>Anyone still here after ' + esc(longDate(dl)) + ' has their shirt order cancelled automatically.</p>' : '') + '<div class="people">' + unpaid.map(function (r) {
         var cost = shirtCost(r.donation);
-        if (cost === 0) return person(r, 'Size ' + esc(r.shirtSize) + ' · included with their ' + esc(Core.moneyText(r.donation)) + ' donation, not received yet', 'gift-paid', 'Mark donation received');
+        if (cost === 0) return person(r, 'Size ' + esc(r.shirtSize) + ' · included with their ' + esc(Core.moneyText(r.donation)) + ' donation, not received yet', 'gift-paid', 'Mark received');
         return person(r, 'Size ' + esc(r.shirtSize) + ' · ' + (cost === null ? 'shirt price not set' : 'owes ' + esc(Core.moneyText(cost)) + ' for the shirt' + (r.donation > 0 ? ' on top of a ' + esc(Core.moneyText(r.donation)) + ' donation' : '')), 'paid', 'Mark paid');
       }).join('') + '</div>' : '<p>Every shirt ordered so far is paid.</p>') + '</div>' +
       (gone.length ? '<div class="card"><h2>Shirt orders cancelled</h2><p>Not paid by ' + esc(longDate(dl)) + ', so these are left out of the order. Mark one paid to bring it back.</p><div class="people">' + gone.map(function (r) {
@@ -2733,7 +2741,7 @@ var Core = (function () {
     refreshMine();
     var s = S.settings, items = [];
     items.push('<li><b>Taking part:</b> ' + esc(reg.participation) + '</li>');
-    if (reg.shirt) items.push('<li><b>Shirt:</b> size ' + esc(reg.shirtSize) + (shirtFree(s) ? '' : reg.shirtPaid ? ' · paid' : ' · not yet paid') + '</li>');
+    if (reg.shirt) items.push('<li><b>Shirt:</b> size ' + esc(reg.shirtSize) + (shirtFree(s) ? '' : shirtSettled(reg) ? (reg.shirtPaid ? ' · paid' : ' · included with your donation') : shirtLapsed(reg) ? ' · order cancelled' : (shirtCost(reg.donation) === 0 ? ' · included once your donation arrives' : ' · not yet paid')) + '</li>');
     if (reg.donation > 0) items.push('<li><b>Donation:</b> ' + esc(Core.moneyText(reg.donation)) + (reg.donationPaid ? ' · received, thank you' : ' · pledged') + '</li>');
     items.push('<li><b>Race morning:</b> pick up this bib at check-in' + (s.checkInTime ? ' from ' + esc(s.checkInTime) : '') + ' and pin it to your front.</li>');
     var pay = payPanel(reg);
