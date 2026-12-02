@@ -1,0 +1,18 @@
+THE THIRTY-ONE RUN - installable web app
+
+Publish
+  Upload this whole folder to any web host. The address the host gives you
+  is the link you share. index.html must stay at the top of the folder.
+
+Collect sign-ups
+  1. Open your published address, go to "Organizer sign-in" at the bottom,
+     then Settings, and follow the five Google Sheet steps there.
+  2. Paste the web app URL into config.js (between the quotes after sheetUrl)
+     and upload the folder again. Now the plain address and the installed
+     app are connected for everyone.
+  Until a sheet is connected, guests see "Registration opening soon".
+
+Link previews
+  Text-message and social previews need the full address of img/share.jpg.
+  Once the site has its final address, the og:image line in index.html
+  should start with that address.
