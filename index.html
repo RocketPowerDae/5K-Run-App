@@ -932,6 +932,26 @@ main:focus, h2[tabindex="-1"]:focus, h1[tabindex="-1"]:focus { outline: none; }
 .org-links { display: inline-flex; align-items: center; gap: 18px; }
 .org-head .org-links .link { color: inherit; min-height: 44px; padding: 0 2px; }
 
+/* Pay lines with a note under the amount */
+.pay-lines dd span { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.pay-lines dd small { font-size: 12px; color: var(--taupe-ink); font-weight: 400; margin-top: 2px; }
+.paynow .hint b { font-weight: 700; color: var(--onyx); }
+.done .paynow .hint b { color: inherit; }
+.hint.pay-later { text-align: center; margin-top: 12px; }
+
+/* Organizer settings as cards */
+.setform { margin: 0; }
+.set-intro { font-size: 14.5px; color: var(--taupe-ink); margin: 0 0 12px; }
+.fold.set { margin-top: 10px; }
+.fold.set summary span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.fold.set summary b { font: italic 600 20px/1.2 var(--serif); }
+.fold.set summary small { font-size: 13px; font-weight: 400; color: var(--taupe-ink); overflow-wrap: anywhere; }
+.fold.set .fold-body { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line, rgba(23, 23, 23, .12)); }
+.fold.set .fold-body > p:first-child { margin-top: 0; }
+.set-save { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin: 14px -4px 0; padding: 12px 4px calc(12px + env(safe-area-inset-bottom)); background: var(--ivory); border-top: 1px solid rgba(23, 23, 23, .12); }
+.set-save .btn { flex: 0 1 280px; }
+#set-dirty { font-size: 13px; font-weight: 600; color: var(--gold-ink); }
+
 </style>
 </head>
 <body>
@@ -1454,7 +1474,7 @@ var Core = (function () {
     var s = S.settings, main, status;
     /* Paying is one tap from the first screen. */
     var details = standalone() ? '' : '<button type="button" class="btn btn-line" data-act="install">Add to Home Screen</button>';
-    if (S.mine.length) return details ? '<div class="hero-actions">' + details + '</div>' : '';
+    if (S.mine.length) return '';
     var find = '<p class="hero-find"><a href="#find">Already registered? Find my bib</a></p>';
     function off(label) { return '<span class="btn btn-off">' + label + '</span>'; }
     if (!formLive()) {
@@ -1533,23 +1553,64 @@ var Core = (function () {
     var u = payUrl(tpl, amount, reg);
     return u ? '<a class="btn btn-gold btn-block" href="' + esc(u) + '" target="_blank" rel="noopener">' + label + ARROW + '<span class="sr"> (opens the payment page in a new tab)</span></a>' : '';
   }
+  /* ---- shirt pricing ----
+     A donation of the suggested amount or more includes the shirt. A smaller donation comes off the shirt price.
+     No donation: the shirt costs its price. */
+  function fullGift() { return suggestedGift() || 32; }
+  /* What the shirt still costs on top of this donation: 0 when the donation covers it, null when no price is set yet. */
+  function shirtCost(gift) {
+    var s = S.settings, price = Core.money(s.shirtPrice);
+    gift = Number(gift) || 0;
+    if (shirtFree(s) || gift >= fullGift()) return 0;
+    if (!(price > 0)) return null;
+    return Math.max(0, Math.round((price - gift) * 100) / 100);
+  }
+  /* Paid for, one way or another: marked paid, free, or covered by a donation the organizer has received. */
+  function shirtSettled(reg) {
+    if (!reg.shirt) return false;
+    if (shirtFree(S.settings) || reg.shirtPaid) return true;
+    return shirtCost(reg.donation) === 0 && reg.donation > 0 && !!reg.donationPaid;
+  }
+  /* A shirt not paid for by the order deadline is treated as cancelled. Marking it paid brings it back. */
+  function shirtLapsed(reg) {
+    var d = S.settings.shirtDeadline;
+    return !!(reg.shirt && !shirtSettled(reg) && d && todayISO() > d);
+  }
   /* What a person still owes, paid in one go through the organizer's payment link. */
   function payPlan(reg) {
-    var s = S.settings, items = [], total = 0, unpriced = false, p;
-    if (reg.shirt && !reg.shirtPaid && !shirtFree(s)) {
-      p = Core.money(s.shirtPrice);
-      if (p > 0) { items.push(['Shirt, size ' + reg.shirtSize, p]); total += p; } else { items.push(['Shirt, size ' + reg.shirtSize, 0]); unpriced = true; }
+    var s = S.settings, items = [], total = 0, unpriced = false, lapsed = shirtLapsed(reg), gift = Number(reg.donation) || 0, cost, price = Core.money(s.shirtPrice);
+    if (gift > 0 && !reg.donationPaid) { items.push({ label: 'Donation', amount: gift }); total += gift; }
+    if (reg.shirt && !shirtFree(s) && !reg.shirtPaid && !lapsed) {
+      cost = shirtCost(gift);
+      if (cost === null) { items.push({ label: 'Shirt, size ' + reg.shirtSize, text: 'Price to be confirmed' }); unpriced = true; }
+      else if (cost === 0) { if (!reg.donationPaid) items.push({ label: 'Shirt, size ' + reg.shirtSize, text: 'Included with your donation' }); }
+      else { items.push({ label: 'Shirt, size ' + reg.shirtSize, amount: cost, note: gift > 0 ? Core.moneyText(price) + ' shirt, less your ' + Core.moneyText(gift) + ' donation' : '' }); total += cost; }
     }
-    if (reg.donation > 0 && !reg.donationPaid) { items.push(['Donation', Number(reg.donation)]); total += Number(reg.donation); }
-    var giftOnly = !(reg.shirt && !reg.shirtPaid), link = giftOnly ? (payLink('donationLink') || payLink('shirtLink')) : (payLink('shirtLink') || payLink('donationLink'));
-    return { items: items, total: Math.round(total * 100) / 100, unpriced: unpriced, link: link };
+    var shirtOwed = reg.shirt && !shirtFree(s) && !shirtSettled(reg) && !lapsed;
+    return { items: items, total: Math.round(total * 100) / 100, unpriced: unpriced, lapsed: lapsed, shirtOwed: shirtOwed, link: payLink('donationLink') || payLink('shirtLink') };
   }
   function payWord(link) { return /^https:\/\/(www\.)?cash\.app\//i.test(link) ? ' with Cash App' : ''; }
+  function cashTag(link) { var m = /^https:\/\/(?:www\.)?cash\.app\/(\$[A-Za-z0-9_-]+)/i.exec(link || ''); return m ? m[1] : ''; }
+  /* How the pay button behaves, and what to do when the payment app does not open by itself. */
+  function payHelp(plan) {
+    var tag = cashTag(plan.link), amt = esc(Core.moneyText(plan.total));
+    if (!tag) return '<p class="hint">Opens the payment page in a new tab. Put your name in the note so your payment can be matched to you.</p>';
+    return '<p class="hint">On a phone this opens Cash App with ' + amt + ' ready to send to <b>' + esc(tag) + '</b>. Put your name in the note. On a computer or tablet, scan the code it shows with your phone.</p>' +
+      '<p class="hint">Cash App didn’t open? Send ' + amt + ' to <b>' + esc(tag) + '</b> from the app.</p>';
+  }
+  function deadlineNote(plan) {
+    var d = S.settings.shirtDeadline;
+    return plan.shirtOwed && d ? 'Shirt orders not paid by ' + esc(longDate(d)) + ' are cancelled automatically.' : '';
+  }
+  function lapsedNote() { return 'Your shirt order was cancelled because it wasn’t paid by ' + esc(longDate(S.settings.shirtDeadline)) + '.'; }
   function payPanel(reg) {
-    var plan = payPlan(reg);
-    if (!(plan.total > 0) || !plan.link) return '';
-    if (reg.saidPaid) return '<div class="paynow"><p class="callout">Payment of ' + esc(Core.moneyText(plan.total)) + ' sent. The organizer will confirm it. <a href="' + esc(payUrl(plan.link, plan.total, reg)) + '" target="_blank" rel="noopener">Open the payment page again</a></p></div>';
-    return '<div class="paynow">' + payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), reg) + '</div>';
+    var plan = payPlan(reg), out = '';
+    if (plan.lapsed) out += '<p class="callout">' + lapsedNote() + '</p>';
+    if (plan.total > 0 && plan.link) {
+      out += payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), reg) +
+        '<p class="hint">This shows as paid once the organizer confirms it. ' + deadlineNote(plan) + '</p>';
+    }
+    return out ? '<div class="paynow">' + out + '</div>' : '';
   }
   /* Paid and bib details can change on the organizer's side, so refresh this device's copy quietly. */
   function refreshMine() {
@@ -1574,6 +1635,8 @@ var Core = (function () {
   function giftPitch(s) { return s.donationPitch ? esc(s.donationPitch) : 'The run is free for everyone. If you’d like to give, any amount is welcome.'; }
 
   /* ---------------- event page: a short hero, then cards that open one topic at a time ---------------- */
+  ICONS.share = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.500l4 4M6 11H5v9h14v-9h-1"/></svg>';
+  ICONS.phone = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 9.500v5M9.500 12h5"/></svg>';
   ICONS.clock = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
   ICONS.medal = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l4 6 4-6M7 3h10"/><circle cx="12" cy="15" r="5.5"/></svg>';
   ICONS.heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>';
@@ -1591,6 +1654,8 @@ var Core = (function () {
     list.push(['dates', 'route', 'Dates to know', s.regCloses ? 'Register by ' + shortDate(s.regCloses) : 'Key deadlines']);
     if (s.donationsOn === 'yes') list.push(['give', 'heart', 'Donate', payLink('donationLink') ? 'Pay in a tap. Any amount is welcome.' : 'Optional. Any amount is welcome.']);
     list.push(['faq', 'help', 'Good to know', 'Pace, timing, kids, weather, privacy']);
+    list.push(['share', 'share', 'Share', 'Invite family and friends', 'share']);
+    if (!standalone()) list.push(['install', 'phone', 'Add to Home Screen', 'Open it like an app', 'install']);
     return list;
   }
   function infoBody(key) {
@@ -1612,7 +1677,7 @@ var Core = (function () {
     if (key === 'merch') {
       var shirtBlock = s.shirtsOn === 'yes'
       ? '<figure><img src="' + IMG.shirt + '" alt="Black long-sleeve shirt, front with The Thirty-One Run in gold and back with a large gold 31" width="1000" height="667" loading="lazy">' +
-        '<figcaption><h3>Official shirt, if you want one</h3><p>Black performance shirt with gold print, ' + (shirtFree(s) ? 'free with registration.' : esc(shirtPriceText(s)) + ', prepaid.') +
+        '<figcaption><h3>Official shirt, if you want one</h3><p>Black performance shirt with gold print, ' + (shirtFree(s) ? 'free with registration.' : esc(shirtPriceText(s)) + (s.donationsOn === 'yes' ? ', or included when you donate ' + esc(Core.moneyText(fullGift())) + ' or more.' : ', prepaid.')) +
         (!S.shirtOpen ? ' Shirt orders have closed.' : (s.shirtDeadline ? ' Order by ' + esc(longDate(s.shirtDeadline)) + '.' : '')) + '</p></figcaption></figure>'
         : '';
       return '<div class="keep">' +
@@ -1637,7 +1702,7 @@ var Core = (function () {
       var sug = suggestedGift();
       return '<p class="lede-in">' + giftPitch(s) + '</p>' + (payLink('donationLink')
         ? '<div class="field"><label for="give-amount">Amount in dollars</label><div class="money"><span aria-hidden="true">$</span><input class="input" id="give-amount" inputmode="decimal" autocomplete="off" value="' + (sug ? esc(sug) : '') + '"></div><p class="err" id="give-err" hidden>Enter a dollar amount, like 25.</p></div>' +
-          '<div class="rowbtns"><button type="button" class="btn btn-gold btn-block" data-act="give-now">Donate now' + ARROW + '</button></div><p class="hint">Opens the payment page in a new tab.</p>'
+          '<div class="rowbtns"><a class="btn btn-gold btn-block" id="give-link" data-act="give-now" target="_blank" rel="noopener" href="' + esc(payUrl(payLink('donationLink'), sug || 0, me())) + '">Donate now' + ARROW + '</a></div>' + payHelp({ link: payLink('donationLink'), total: 0 }).replace(/\$0/g, 'your amount')
         : '<p class="callout">' + giftNote(s) + '</p>' + (canRegister() ? '<p class="hint">You can also add a donation when you register.</p>' : ''));
     }
     if (key === 'plan') return '<p class="lede-in">Everyone who registers gets an 8-week plan with three sessions a week, at three levels: walk, walk/jog, and run. Tick off workouts as you go and watch your progress build toward race day.</p>' +
@@ -1660,12 +1725,10 @@ var Core = (function () {
       '</div></div>' +
       '<section class="sec explore" id="details"><div class="wrap wrap-tiles"><h2 class="sr" tabindex="-1">Event information</h2><ul class="tiles">' +
         infoCards().map(function (c) {
-          return '<li><button type="button" class="tile" data-act="info" data-key="' + c[0] + '">' + ICONS[c[1]] + '<b>' + esc(c[2]) + '</b><span>' + esc(c[3]) + '</span></button></li>';
+          return '<li><button type="button" class="tile" data-act="' + (c[4] || 'info') + '" data-key="' + c[0] + '">' + ICONS[c[1]] + '<b>' + esc(c[2]) + '</b><span>' + esc(c[3]) + '</span></button></li>';
         }).join('') + '</ul></div></section></main>' +
       '<footer class="foot"><div class="wrap"><span class="caps">The Thirty-One Run • 3.1 Miles. One Celebration.</span>' +
         (s.contact ? '<p>Questions? ' + esc(s.contact) + '</p>' : '') +
-        '<div class="foot-acts"><button type="button" class="btn btn-line btn-small" data-act="share">Share</button>' +
-        (standalone() ? '' : '<button type="button" class="btn btn-line btn-small" data-act="install">Add to home screen</button>') + '</div>' +
         '<p><a href="#organizer">Organizer sign-in</a></p></div></footer>' + (S.mine.length ? tabbar('home') : '');
   }
 
@@ -1736,7 +1799,7 @@ var Core = (function () {
         '<p class="callout">Only the organizer and safety volunteers can see this.</p>';
     } else if (step === 'shirt') {
       var sizes = Core.list(s.shirtSizes);
-      h = '<h1 tabindex="-1">Official shirt</h1><p class="lede">' + (shirtFree(s) ? 'Optional and free. Black performance shirt with gold print.' : 'Optional. Black performance shirt with gold print, ' + esc(shirtPriceText(s)) + ', paid ahead of time.') + '</p>' +
+      h = '<h1 tabindex="-1">Official shirt</h1><p class="lede">' + (shirtFree(s) ? 'Optional and free. Black performance shirt with gold print.' : 'Optional. Black performance shirt with gold print, ' + esc(shirtPriceText(s)) + (s.donationsOn === 'yes' ? ', or included when you donate ' + esc(Core.moneyText(fullGift())) + ' or more.' : ', paid ahead of time.')) + '</p>' +
         '<img class="shirt-pic" src="' + IMG.shirt + '" alt="Black long-sleeve shirt, front and back" width="1000" height="667">' +
         '<div class="field' + (S.errors.shirt ? ' bad' : '') + '"><span class="label" id="l-shirt">Would you like one?</span><div class="choices" role="radiogroup" aria-labelledby="l-shirt">' +
         '<label class="choice"><input type="radio" name="shirt" data-f="shirt" data-rerender="1" value="yes"' + (f.shirt === true ? ' checked' : '') + '><span><b>Add a shirt</b><small>' + esc(shirtPriceText(s)) + '</small></span></label>' +
@@ -1745,22 +1808,24 @@ var Core = (function () {
         (f.shirt === true ? '<div class="field' + (S.errors.shirtSize ? ' bad' : '') + '"><span class="label" id="l-size">Size</span><div class="choices sizes" role="radiogroup" aria-labelledby="l-size">' +
           sizes.map(function (z) { return '<label class="choice"><input type="radio" name="shirtSize" data-f="shirtSize" value="' + esc(z) + '"' + (f.shirtSize === z ? ' checked' : '') + '><span><b>' + esc(z) + '</b></span></label>'; }).join('') +
           '</div>' + errLine('shirtSize') + '</div>' +
-          '<p class="callout">' + (shirtFree(s) ? 'Pick it up at check-in on race morning.' : s.payNote ? esc(s.payNote) : 'Shirts are ordered once they’re paid for. The organizer will send payment details.') +
-          (s.shirtDeadline ? ' Shirt orders close ' + esc(longDate(s.shirtDeadline)) + '.' : '') + '</p>' : '');
+          '<p class="callout">' + (shirtFree(s) ? 'Pick it up at check-in on race morning.' + (s.shirtDeadline ? ' Shirt orders close ' + esc(longDate(s.shirtDeadline)) + '.' : '') : s.payNote ? esc(s.payNote) : (payLink('shirtLink') || payLink('donationLink') ? 'You’ll pay on the last step.' : 'The organizer will send payment details.') +
+          (s.shirtDeadline ? ' Shirt orders not paid by ' + esc(longDate(s.shirtDeadline)) + ' are cancelled automatically.' : ' Shirts are ordered once they’re paid for.')) + '</p>' : '');
     } else if (step === 'donation') {
       var sug = suggestedGift();
       function gift(value, label, small, cls) {
         return '<label class="choice' + (cls ? ' ' + cls : '') + '"><input type="radio" name="donationChoice" data-f="donationChoice" data-rerender="1" value="' + value + '"' + (f.donationChoice === value ? ' checked' : '') + '><span><b>' + label + '</b>' + (small ? '<small>' + small + '</small>' : '') + '</span></label>';
       }
+      var withShirt = f.shirt === true && steps().indexOf('shirt') >= 0 && !shirtFree(s), sp = Core.money(s.shirtPrice);
       h = '<h1 tabindex="-1">Add a donation?</h1><p class="lede">' + giftPitch(s) + '</p>' +
+        (withShirt ? '<p class="callout">Give ' + esc(Core.moneyText(fullGift())) + ' or more and your shirt is included. ' + (sp > 0 ? 'Give less and it comes off the ' + esc(Core.moneyText(sp)) + ' shirt price, so you never pay more than ' + esc(Core.moneyText(sp)) + ' in total.' : 'A smaller donation counts toward the shirt price.') + '</p>' : '') +
         '<div class="field' + (S.errors.donation ? ' bad' : '') + '"><span class="label sr" id="l-gift">Donation</span><div class="choices gifts" role="radiogroup" aria-labelledby="l-gift">' +
-        (sug ? gift('set', 'Give ' + esc(Core.moneyText(sug)), 'Suggested', 'gift-main') : '') +
+        (sug ? gift('set', 'Give ' + esc(Core.moneyText(sug)), withShirt ? 'Shirt included' : 'Suggested', 'gift-main') : '') +
         gift('other', sug ? 'Choose my amount' : 'Choose an amount', 'Any amount') +
         (f.donationChoice === 'other' ? '<div class="gift-own"><label for="f-donationOther">Amount in dollars</label><div class="money"><span aria-hidden="true">$</span><input class="input" id="f-donationOther" data-f="donationOther" inputmode="decimal" autocomplete="off" placeholder="25" value="' + esc(f.donationOther) + '"' + (S.errors.donation ? ' aria-invalid="true" aria-describedby="e-donation"' : '') + '></div>' +
           '<div class="chips" role="group" aria-label="Quick amounts">' + [10, 20, 50, 100].map(function (n) { return '<button type="button" class="chip" data-act="gift-chip" data-n="' + n + '">$' + n + '</button>'; }).join('') + '</div></div>' : '') +
         gift('none', 'Not this time', '', 'quiet') + '</div>' +
         errLine('donation') + '</div>' +
-        (f.donationChoice === 'set' || f.donationChoice === 'other' ? '<p class="callout">' + (payLink('donationLink') ? 'You’ll get a pay button as soon as you finish registering.' : giftNote(s)) + '</p>' : '');
+        (f.donationChoice === 'set' || f.donationChoice === 'other' ? '<p class="callout">' + (payLink('donationLink') ? 'You’ll pay on the last step, right after you finish registering.' : giftNote(s)) + '</p>' : '');
     } else if (step === 'waiver') {
       h = '<h1 tabindex="-1">Waiver and photos</h1><p class="lede">Read the acknowledgment below, then sign by typing ' + (f.ageCategory === 'Under 18' ? 'the parent or guardian’s' : 'your') + ' full name.</p>' +
         '<div class="waiver" tabindex="0" role="region" aria-label="Waiver text">' + esc(s.waiverText) + '</div>' +
@@ -1778,13 +1843,14 @@ var Core = (function () {
         row('Contact', esc(f.email) + (f.email && f.phone ? '<br>' : '') + esc(f.phone) + (!f.email && !f.phone ? 'None given' : ''), 'you') +
         row('Taking part', esc(f.participation) + (f.ageCategory ? ' · ' + esc(f.ageCategory) : '') + (f.ageCategory === 'Under 18' ? '<br>Guardian: ' + esc(f.guardian) : ''), 'race') +
         row('Emergency', esc(f.ecName) + '<br>' + esc(f.ecPhone) + (f.ecRelation ? ' · ' + esc(f.ecRelation) : ''), 'emergency') +
-        (list.indexOf('shirt') >= 0 ? row('Shirt', f.shirt ? 'Size ' + esc(f.shirtSize) + ' · ' + esc(shirtPriceText(s)) : 'No shirt', 'shirt') : '') +
+        (list.indexOf('shirt') >= 0 ? row('Shirt', f.shirt ? 'Size ' + esc(f.shirtSize) + ' · ' + (!shirtFree(s) && list.indexOf('donation') >= 0 && Core.money(giftValue()) > 0 && shirtCost(Core.money(giftValue())) === 0 ? 'included with your donation' : esc(shirtPriceText(s))) : 'No shirt', 'shirt') : '') +
         (list.indexOf('donation') >= 0 ? row('Donation', Core.money(giftValue()) > 0 ? esc(Core.moneyText(Core.money(giftValue()))) : 'None', 'donation') : '') +
         row('Waiver', 'Signed by ' + esc(f.signature), 'waiver') +
         row('Photos', f.photoConsent ? 'Okay to share' : 'Keep me out of shared photos', 'waiver') +
         '</dl>' + (function () {
-          var due = (f.shirt === true && list.indexOf('shirt') >= 0 && !shirtFree(s) ? Core.money(s.shirtPrice) || 0 : 0) + (list.indexOf('donation') >= 0 ? Core.money(giftValue()) || 0 : 0);
-          return due > 0 && (payLink('donationLink') || payLink('shirtLink')) ? '<p class="callout">Total to pay: <b>' + esc(Core.moneyText(due)) + '</b>. You’ll pay on the next screen, right after you complete registration.</p>' : '';
+          var plan = payPlan({ shirt: f.shirt === true && list.indexOf('shirt') >= 0, shirtSize: f.shirtSize, donation: list.indexOf('donation') >= 0 ? Core.money(giftValue()) || 0 : 0 });
+          if (!plan.link || !(plan.total > 0)) return '';
+          return '<p class="callout">Total to pay: <b>' + esc(Core.moneyText(plan.total)) + '</b>.' + (plan.items.some(function (it) { return it.text === 'Included with your donation'; }) ? ' Your shirt is included with your donation.' : '') + ' You’ll pay on the next screen, right after you complete registration.</p>';
         })() + (S.submitError ? '<p class="callout bad" role="alert">' + esc(S.submitError) + '</p>' : '');
     }
     return h;
@@ -1903,29 +1969,32 @@ var Core = (function () {
       renderRegister(); focusStep();
     });
   }
+  function payLines(plan, totalLabel) {
+    return '<dl class="review pay-lines">' + plan.items.map(function (it) {
+      return '<div><dt class="caps">' + esc(it.label) + '</dt><dd><span>' + (it.amount > 0 ? esc(Core.moneyText(it.amount)) : esc(it.text)) + (it.note ? '<small>' + esc(it.note) + '</small>' : '') + '</span></dd></div>';
+    }).join('') + '<div class="pay-total"><dt class="caps">' + totalLabel + '</dt><dd><span>' + esc(Core.moneyText(plan.total)) + '</span></dd></div></dl>';
+  }
   function renderPay() {
-    var r = S.last.reg, plan = payPlan(r);
+    var r = S.last.reg, plan = payPlan(r), late = deadlineNote(plan);
     app.innerHTML = previewStrip() + '<div class="flow" role="main"><div class="wrap">' +
       '<div class="sheet"><div class="sheet-top"><i>31</i><span>THE THIRTY-ONE RUN</span></div>' +
       '<div class="sheet-name"><b>' + esc(r.firstName) + '</b></div>' +
       '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="Registration progress"><i style="width:100%"></i></div>' +
       '<div class="sheet-body">' + stagesHTML(steps().concat(['pay']), 'pay') + '<p class="caps step-count">Last step</p>' +
       '<h1 tabindex="-1">Pay to finish</h1><p class="lede">You’re registered, ' + esc(r.firstName) + '. Bib ' + esc(bibNo(r.bib)) + ' is yours. Here’s what you chose.</p>' +
-      '<dl class="review pay-lines">' + plan.items.map(function (it) { return '<div><dt class="caps">' + esc(it[0]) + '</dt><dd><span>' + (it[1] > 0 ? esc(Core.moneyText(it[1])) : 'Price to be confirmed') + '</span></dd></div>'; }).join('') +
-        '<div class="pay-total"><dt class="caps">Total today</dt><dd><span>' + esc(Core.moneyText(plan.total)) + '</span></dd></div></dl>' +
+      payLines(plan, 'Total to pay') +
       (plan.unpriced ? '<p class="hint">You’ll pay for the shirt once its price is confirmed.</p>' : '') +
-      '<div class="paynow">' + payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), r) +
-        '<p class="hint">Opens the payment page in a new tab. Add your name in the note so your payment can be matched to you, then come back here.</p></div>' +
-      '<div class="nav solo"><button type="button" class="btn" data-act="pay-done">I’ve paid. Show my bib</button></div>' +
-      '<p class="pay-later"><button type="button" class="link" data-act="pay-later">I’ll pay later</button></p>' +
+      '<div class="paynow">' + payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), r) + payHelp(plan) + '</div>' +
+      '<div class="nav solo"><button type="button" class="btn" data-act="pay-next">Continue to my bib</button></div>' +
+      '<p class="hint pay-later">The organizer confirms each payment once it arrives. Not paying now? You can pay later from your dashboard.' + (late ? ' ' + late : '') + '</p>' +
       '</div></div></div></div>';
   }
   function renderDone() {
     var r = S.last.reg, s = S.settings, items = [];
     if (S.last.shirtClosed) items.push('<li><b>Shirt orders have closed,</b> so this registration was saved without one.</li>');
-    var plan = payPlan(r), sent = !!S.last.saidPaid, payBtn = !sent && plan.total > 0 ? payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), r) : '';
-    var owing = sent ? 'Payment sent. The organizer will confirm it.' : (payBtn ? 'Use the pay button above.' : '');
-    if (r.shirt) items.push('<li><b>Shirt, size ' + esc(r.shirtSize) + '.</b> ' + (shirtFree(s) ? 'It’s free. Pick it up at check-in.' : r.shirtPaid ? 'Paid.' : (s.shirtPrice && owing ? owing : (s.payNote ? esc(s.payNote) : 'The organizer will send payment details. Shirts are ordered once paid.'))) + '</li>');
+    var plan = payPlan(r), late = deadlineNote(plan), payBtn = plan.total > 0 ? payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), r) : '';
+    var owing = payBtn ? 'Waiting for payment. The organizer confirms it once it arrives.' : '';
+    if (r.shirt) items.push('<li><b>Shirt, size ' + esc(r.shirtSize) + '.</b> ' + (shirtFree(s) ? 'It’s free. Pick it up at check-in.' : shirtSettled(r) ? (r.shirtPaid ? 'Paid.' : 'Included with your donation.') + ' Pick it up at check-in.' : plan.lapsed ? lapsedNote() : (shirtCost(r.donation) === 0 ? 'Included with your donation once it arrives. ' + late : (payBtn && !plan.unpriced ? owing + ' ' + late : (s.payNote ? esc(s.payNote) : 'The organizer will send payment details. Shirts are ordered once paid.')))) + '</li>');
 
 
     if (r.donation > 0) items.push('<li><b>Donation, ' + esc(Core.moneyText(r.donation)) + '.</b> Thank you. ' + (r.donationPaid ? 'Received.' : (owing || giftNote(s))) + '</li>');
@@ -1937,7 +2006,7 @@ var Core = (function () {
       '<h1 tabindex="-1">' + (S.last.duplicate ? esc(r.firstName) + ' is <em>already in.</em>' : (S.last.org ? esc(r.firstName) + ' is <em>registered.</em>' : 'You’re in, <em>' + esc(r.firstName) + '.</em>')) + '</h1>' +
       '<p>' + (S.last.duplicate ? 'This person was registered earlier, so nothing new was added. Here’s the bib on file.' : 'Bib ' + esc(bibNo(r.bib)) + ' is ' + (S.last.org ? 'theirs' : 'yours') + ' for ' + ({ Run: 'running', Jog: 'jogging', Walk: 'walking' }[r.participation] || 'covering') + ' 3.1 miles.') + '</p>' +
       '<p class="code">Confirmation code <b>' + esc(r.id) + '</b></p>' +
-      (payBtn ? '<div class="paynow">' + payBtn + '<p class="hint">Opens the payment page in a new tab.</p></div>' : '') +
+      (payBtn ? '<div class="paynow">' + payBtn + payHelp(plan) + '</div>' : '') +
       (S.last.org ? '' : '<a class="btn btn-gold btn-block" href="#me" data-act="clear-last" style="margin-top:18px">Start getting ready' + ARROW + '</a>') +
       '<ul class="next">' + items.join('') + '</ul>' +
       '<div class="hero-actions"><button class="btn" data-act="another">' + (S.last.org ? 'Add another person' : 'Register another person') + '</button>' +
@@ -2210,20 +2279,30 @@ var Core = (function () {
     }
   }
   function shirtsTab() {
-    var a = active().filter(function (r) { return r.shirt; }), sizes = Core.list(S.settings.shirtSizes), free = shirtFree(S.settings), unpaid = a.filter(function (r) { return !r.shirtPaid; }).sort(byName);
+    var wants = active().filter(function (r) { return r.shirt; }), sizes = Core.list(S.settings.shirtSizes), free = shirtFree(S.settings);
+    var gone = wants.filter(shirtLapsed).sort(byName), a = wants.filter(function (r) { return !shirtLapsed(r); });
+    var unpaid = a.filter(function (r) { return !shirtSettled(r); }).sort(byName), dl = S.settings.shirtDeadline;
     a.forEach(function (r) { if (sizes.indexOf(r.shirtSize) < 0) sizes.push(r.shirtSize); });
     var rows = sizes.map(function (z) {
       var all = a.filter(function (r) { return r.shirtSize === z; });
-      return '<tr><td>' + esc(z) + '</td><td class="n">' + all.length + '</td>' + (free ? '' : '<td class="n">' + all.filter(function (r) { return r.shirtPaid; }).length + '</td>') + '</tr>';
+      return '<tr><td>' + esc(z) + '</td><td class="n">' + all.length + '</td>' + (free ? '' : '<td class="n">' + all.filter(shirtSettled).length + '</td>') + '</tr>';
     }).join('');
-    return '<div class="card" style="margin-top:0"><h2>Shirt order</h2><p>' + (S.settings.shirtDeadline ? 'Orders close ' + esc(longDate(S.settings.shirtDeadline)) + '. ' : '') + (free ? 'Shirts are free, so order every size requested once the deadline passes.' : 'Order only the paid quantities once the deadline passes.') + '</p>' +
+    function person(r, detail, act, label) {
+      return '<div class="checkrow"><span class="no" style="font-weight:800">' + esc(bibNo(r.bib)) + '</span><span class="who"><b>' + esc(r.firstName + ' ' + r.lastName) + '</b><span style="font-size:13px;color:var(--taupe-ink)">' + detail + '</span></span>' +
+        '<button class="btn btn-small" data-act="' + act + '" data-id="' + esc(r.id) + '">' + label + '</button></div>';
+    }
+    return '<div class="card" style="margin-top:0"><h2>Shirt order</h2><p>' + (dl ? 'Orders close ' + esc(longDate(dl)) + '. ' : '') + (free ? 'Shirts are free, so order every size requested once the deadline passes.' : 'Order only the paid quantities once the deadline passes. A donation of ' + esc(Core.moneyText(fullGift())) + ' or more includes the shirt, and a smaller donation comes off the shirt price.') + '</p>' +
       '<table class="table"><thead><tr><th>Size</th><th class="n">Ordered</th>' + (free ? '' : '<th class="n">Paid</th>') + '</tr></thead><tbody>' + rows +
-      '<tr><td><b>Total</b></td><td class="n"><b>' + a.length + '</b></td>' + (free ? '' : '<td class="n"><b>' + a.filter(function (r) { return r.shirtPaid; }).length + '</b></td>') + '</tr></tbody></table>' +
+      '<tr><td><b>Total</b></td><td class="n"><b>' + a.length + '</b></td>' + (free ? '' : '<td class="n"><b>' + a.filter(shirtSettled).length + '</b></td>') + '</tr></tbody></table>' +
       '<div class="rowbtns"><button class="btn btn-small btn-line" data-act="copy-shirts">' + (free ? 'Copy order summary' : 'Copy paid order summary') + '</button></div></div>' +
-      (free ? '' : '<div class="card"><h2>Waiting on shirt payment</h2>' + (unpaid.length ? '<div class="people">' + unpaid.map(function (r) {
-        return '<div class="checkrow"><span class="no" style="font-weight:800">' + esc(bibNo(r.bib)) + '</span><span class="who"><b>' + esc(r.firstName + ' ' + r.lastName) + '</b><span style="font-size:13px;color:var(--taupe-ink)">Size ' + esc(r.shirtSize) + '</span></span>' +
-          '<button class="btn btn-small" data-act="paid" data-id="' + esc(r.id) + '">Mark paid</button></div>';
-      }).join('') + '</div>' : '<p>Every shirt ordered so far is paid.</p>') + '</div>') + giftsCard();
+      (free ? '' : '<div class="card"><h2>Waiting on shirt payment</h2>' + (unpaid.length ? (dl ? '<p>Anyone still here after ' + esc(longDate(dl)) + ' has their shirt order cancelled automatically.</p>' : '') + '<div class="people">' + unpaid.map(function (r) {
+        var cost = shirtCost(r.donation);
+        if (cost === 0) return person(r, 'Size ' + esc(r.shirtSize) + ' · included with their ' + esc(Core.moneyText(r.donation)) + ' donation, not received yet', 'gift-paid', 'Mark donation received');
+        return person(r, 'Size ' + esc(r.shirtSize) + ' · ' + (cost === null ? 'shirt price not set' : 'owes ' + esc(Core.moneyText(cost)) + ' for the shirt' + (r.donation > 0 ? ' on top of a ' + esc(Core.moneyText(r.donation)) + ' donation' : '')), 'paid', 'Mark paid');
+      }).join('') + '</div>' : '<p>Every shirt ordered so far is paid.</p>') + '</div>' +
+      (gone.length ? '<div class="card"><h2>Shirt orders cancelled</h2><p>Not paid by ' + esc(longDate(dl)) + ', so these are left out of the order. Mark one paid to bring it back.</p><div class="people">' + gone.map(function (r) {
+        return person(r, 'Size ' + esc(r.shirtSize), 'paid', 'Mark paid');
+      }).join('') + '</div></div>' : '')) + giftsCard();
   }
   function giftsCard() {
     var g = active().filter(function (r) { return r.donation > 0; }).sort(byName);
@@ -2251,46 +2330,62 @@ var Core = (function () {
     var s = S.settings, link = S.sheetUrl ? inviteLink() : '';
     var sheetCard;
     if (S.sheetUrl) {
-      sheetCard = '<div class="card"><h2>Google Sheet</h2><p>Connected. Every sign-up lands in the “Participants” tab of your sheet, and changes made here are written back to it.</p>' +
+      sheetCard = '<details class="card fold set" data-fold="sheet"' + ((S.openSet && S.openSet.sheet) || S.localWaiting ? ' open' : '') + '><summary><span><b>Google Sheet</b><small>Connected' + (S.localWaiting ? ' · ' + S.localWaiting + ' waiting on this device' : '') + '</small></span></summary><div class="fold-body"><p>Every sign-up lands in the “Participants” tab of your sheet, and changes made here are written back to it.</p>' +
         (S.localWaiting ? '<p class="callout">' + S.localWaiting + (S.localWaiting === 1 ? ' sign-up is' : ' sign-ups are') + ' still saved only on this device from preview mode.</p><div class="rowbtns"><button class="btn btn-small" data-act="upload-local">Move ' + (S.localWaiting === 1 ? 'it' : 'them') + ' to the sheet</button></div>' : '') +
         '<div class="field"><span class="label">Invite link for guests</span>' + (link
           ? '<p class="mono" id="invite">' + esc(link) + '</p><div class="rowbtns"><button class="btn btn-small" data-act="copy-invite">Copy invite link</button></div><p class="hint">Send this link to family and friends. It opens the event page already connected to your sheet.</p>'
           : '<p class="hint">This copy of the app is open as a file, so it has no web address to share yet. Upload the file to a web host, open it there, and sign in here again to get the invite link.</p>') + '</div>' +
-        (normalizeSheetUrl(BUILT_IN_SHEET_URL) ? '' : '<div class="rowbtns"><button class="btn btn-small btn-line" data-act="disconnect">Disconnect this device</button></div>') + '</div>';
+        (normalizeSheetUrl(BUILT_IN_SHEET_URL) ? '' : '<div class="rowbtns"><button class="btn btn-small btn-line" data-act="disconnect">Disconnect this device</button></div>') + '</div></details>';
     } else {
       sheetCard = '<div class="card"><h2>Collect sign-ups in a Google Sheet</h2><p>Right now sign-ups are saved only on this device. Connect a Google Sheet so guests can register from their own phones and everything lands in one private spreadsheet.</p>' +
         setupSteps() + connectForm() + '</div>' +
         '<div class="card"><h2>Organizer passcode</h2><p>This device asks for your passcode every time the app is opened, and after 10 minutes away from it.</p><div class="rowbtns"><button type="button" class="btn btn-small btn-line" data-act="lock-org">Lock now</button></div></div>';
     }
-    return '<form class="card" id="settings" style="margin-top:0" novalidate><h2>Event details</h2><p>These show on the event page and in the registration form. Leave the date and venue empty until the park confirms them.</p>' +
-      setInput('eventDate', 'Event date', 'placeholder="Saturday, February 20, 2027"', 'Shown as “February 2027, to be announced” while empty.') +
-      setInput('venue', 'Venue', 'placeholder="Shelby Park, Nashville"') +
-      '<div class="two">' + setInput('raceDay', 'Race day for the countdown', 'type="date"', 'Provisional is fine. The training calendar follows it.') + setInput('trainingStart', 'Training starts', 'type="date"', 'Leave empty for 8 weeks before race day.') + '</div>' +
-      '<div class="field"><label for="s-announcement">Announcement for participants</label><textarea class="textarea" id="s-announcement" data-s="announcement" placeholder="Shown at the top of every participant’s dashboard.">' + esc(s.announcement) + '</textarea></div>' +
-      setInput('chatLink', 'Group chat link', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'Optional. Adds a “Group chat” button to the dashboard.') +
-      '<div class="two">' + setInput('checkInTime', 'Check-in opens') + setInput('startTime', 'Start time') + '</div>' +
-      '<div class="two">' + setInput('regOpens', 'Registration opens', 'type="date"') + setInput('regCloses', 'Registration closes', 'type="date"') + '</div>' +
-      '<div class="field"><label for="s-regMode">Registration status</label><select class="select" id="s-regMode" data-s="regMode">' +
-        [['auto', 'Follow the dates above'], ['open', 'Open now'], ['closed', 'Closed']].map(function (o) { return '<option value="' + o[0] + '"' + (s.regMode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
-      '<div class="two">' + setInput('capacity', 'Spots available', 'inputmode="numeric"') + setInput('reservedBibs', 'Bibs to hold back', '', 'Not given out automatically. Assign them by hand.') + '</div>' +
-      '<div class="field"><label for="s-shirtsOn">Shirts</label><select class="select" id="s-shirtsOn" data-s="shirtsOn"><option value="yes"' + (s.shirtsOn === 'yes' ? ' selected' : '') + '>Offer the optional shirt</option><option value="no"' + (s.shirtsOn !== 'yes' ? ' selected' : '') + '>Don’t offer shirts</option></select></div>' +
-      '<div class="two">' + setInput('shirtPrice', 'Shirt price ($)', 'inputmode="decimal" placeholder="20"', 'Enter 0 if shirts are free. Shows “about $18–$20” while empty.') + setInput('shirtDeadline', 'Shirt deadline', 'type="date"') + '</div>' +
-      setInput('shirtSizes', 'Shirt sizes', '', 'Separate with commas. Match what your printer offers.') +
-      '<div class="field"><label for="s-payNote">How to pay for a shirt</label><textarea class="textarea" id="s-payNote" data-s="payNote" placeholder="Example: send $20 by Zelle to … with your name in the note.">' + esc(s.payNote) + '</textarea></div>' +
-      '<div class="field"><label for="s-donationsOn">Donations</label><select class="select" id="s-donationsOn" data-s="donationsOn"><option value="yes"' + (s.donationsOn === 'yes' ? ' selected' : '') + '>Offer an optional donation</option><option value="no"' + (s.donationsOn !== 'yes' ? ' selected' : '') + '>Don’t ask for donations</option></select></div>' +
-      setInput('donationAmount', 'Suggested donation ($)', 'inputmode="decimal" placeholder="32"', 'Guests can also enter any other amount. Leave empty to offer only “choose an amount”.') +
-      '<div class="field"><label for="s-donationNote">How to give, and what it supports</label><textarea class="textarea" id="s-donationNote" data-s="donationNote" placeholder="Example: donations go toward … Send by Zelle to … or bring cash on race morning.">' + esc(s.donationNote) + '</textarea><p class="hint">Shown to anyone who chooses to donate. This app records the pledge; it doesn’t take payment.</p></div>' +
-      '<div class="field"><label for="s-donationPitch">Why give? One or two sentences</label><textarea class="textarea" id="s-donationPitch" data-s="donationPitch" placeholder="Say what donations go toward. Shown on the donation step and the Give card.">' + esc(s.donationPitch) + '</textarea></div>' +
-      setInput('donationLink', 'Donation payment link', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'A link from your payment account (Cash App, Stripe, PayPal, and similar). Guests get a pay button that opens it. If your link accepts an amount, put {amount} where it goes.' + (window.T31_CONFIG && window.T31_CONFIG.donationLink ? ' Leave empty to use the built-in link: ' + esc(window.T31_CONFIG.donationLink) : '')) +
-      setInput('shirtLink', 'Shirt payment link', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'Optional. Same idea, for the shirt price.') +
-      setInput('contact', 'Contact line for questions', 'placeholder="Text Dae at …"', 'Shown publicly at the bottom of the event page.') +
-      '<div class="field"><label for="s-waiverText">Waiver text</label><textarea class="textarea" id="s-waiverText" data-s="waiverText" style="min-height:180px;font-size:14px">' + esc(s.waiverText) + '</textarea><p class="hint">This is a starting draft. Have it reviewed, and add any wording Metro Parks or your insurer requires, before opening registration.</p></div>' +
-      '<div class="rowbtns"><button class="btn" type="submit">Save event details</button></div></form>' +
+    function fold(key, title, sum, body) {
+      return '<details class="card fold set" data-fold="' + key + '"' + (S.openSet && S.openSet[key] ? ' open' : '') + '><summary><span><b>' + title + '</b><small>' + sum + '</small></span></summary><div class="fold-body">' + body + '</div></details>';
+    }
+    function area(key, label, ph, hint, style) {
+      return '<div class="field"><label for="s-' + key + '">' + label + '</label><textarea class="textarea" id="s-' + key + '" data-s="' + key + '"' + (style ? ' style="' + style + '"' : '') + ' placeholder="' + ph + '">' + esc(s[key]) + '</textarea>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
+    }
+    var tag = cashTag(payLink('donationLink') || payLink('shirtLink'));
+    return '<form id="settings" class="setform" novalidate><p class="set-intro">Tap a card to change it. One Save button at the bottom saves every card.</p>' +
+      fold('day', 'Event day', esc((s.eventDate || 'Date to be announced') + ' · ' + (s.venue || 'venue to be announced')),
+        '<p>Shown on the event page. Leave the date and venue empty until the park confirms them.</p>' +
+        setInput('eventDate', 'Event date', 'placeholder="Saturday, February 20, 2027"', 'Shown as “February 2027, to be announced” while empty.') +
+        setInput('venue', 'Venue', 'placeholder="Shelby Park, Nashville"') +
+        '<div class="two">' + setInput('checkInTime', 'Check-in opens') + setInput('startTime', 'Start time') + '</div>' +
+        '<div class="two">' + setInput('raceDay', 'Race day for the countdown', 'type="date"', 'Provisional is fine. The training calendar follows it.') + setInput('trainingStart', 'Training starts', 'type="date"', 'Leave empty for 8 weeks before race day.') + '</div>') +
+      fold('reg', 'Registration', esc(s.regMode === 'open' ? 'Open now' : s.regMode === 'closed' ? 'Closed' : 'Opens ' + (shortDate(s.regOpens) || 'now') + ' · closes ' + (shortDate(s.regCloses) || 'never')) + ' · ' + esc(s.capacity || 'unlimited') + ' spots',
+        '<div class="two">' + setInput('regOpens', 'Registration opens', 'type="date"') + setInput('regCloses', 'Registration closes', 'type="date"') + '</div>' +
+        '<div class="field"><label for="s-regMode">Registration status</label><select class="select" id="s-regMode" data-s="regMode">' +
+          [['auto', 'Follow the dates above'], ['open', 'Open now'], ['closed', 'Closed']].map(function (o) { return '<option value="' + o[0] + '"' + (s.regMode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="two">' + setInput('capacity', 'Spots available', 'inputmode="numeric"') + setInput('reservedBibs', 'Bibs to hold back', '', 'Not given out automatically. Assign them by hand.') + '</div>') +
+      fold('shirts', 'Shirts', s.shirtsOn !== 'yes' ? 'Not offered' : esc((shirtFree(s) ? 'Free' : s.shirtPrice ? shirtPriceText(s) : 'No price set yet') + (s.shirtDeadline ? ' · pay by ' + shortDate(s.shirtDeadline) : '')),
+        '<div class="field"><label for="s-shirtsOn">Shirts</label><select class="select" id="s-shirtsOn" data-s="shirtsOn"><option value="yes"' + (s.shirtsOn === 'yes' ? ' selected' : '') + '>Offer the optional shirt</option><option value="no"' + (s.shirtsOn !== 'yes' ? ' selected' : '') + '>Don’t offer shirts</option></select></div>' +
+        '<div class="two">' + setInput('shirtPrice', 'Shirt price ($)', 'inputmode="decimal" placeholder="20"', 'Enter 0 if shirts are free. Guests can’t be charged for a shirt until this is filled in.') + setInput('shirtDeadline', 'Shirt deadline', 'type="date"', 'Unpaid shirt orders are cancelled after this day.') + '</div>' +
+        '<p class="hint">A donation of the suggested amount or more includes the shirt. A smaller donation comes off the shirt price.</p>' +
+        setInput('shirtSizes', 'Shirt sizes', '', 'Separate with commas. Match what your printer offers.') +
+        area('payNote', 'How to pay for a shirt', 'Only needed if you are not using a payment link.')) +
+      fold('gifts', 'Donations', s.donationsOn !== 'yes' ? 'Not offered' : (suggestedGift() ? 'Suggested ' + esc(Core.moneyText(suggestedGift())) : 'Any amount'),
+        '<div class="field"><label for="s-donationsOn">Donations</label><select class="select" id="s-donationsOn" data-s="donationsOn"><option value="yes"' + (s.donationsOn === 'yes' ? ' selected' : '') + '>Offer an optional donation</option><option value="no"' + (s.donationsOn !== 'yes' ? ' selected' : '') + '>Don’t ask for donations</option></select></div>' +
+        setInput('donationAmount', 'Suggested donation ($)', 'inputmode="decimal" placeholder="32"', 'Guests can also enter any other amount. This amount or more includes the shirt.') +
+        area('donationPitch', 'Why give? One or two sentences', 'Say what donations go toward. Shown on the donation step and the Donate card.') +
+        area('donationNote', 'How to give, if you are not using a payment link', 'Example: bring cash on race morning.')) +
+      fold('pay', 'Payment links', tag ? 'Cash App ' + esc(tag) : (payLink('donationLink') || payLink('shirtLink') ? 'Link set' : 'None yet'),
+        setInput('donationLink', 'Payment link', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'A link from your payment account (Cash App, Stripe, PayPal, and similar). Guests get a pay button that opens it. If your link accepts an amount, put {amount} where it goes.' + (window.T31_CONFIG && window.T31_CONFIG.donationLink ? ' Leave empty to use the built-in link: ' + esc(window.T31_CONFIG.donationLink) : '')) +
+        setInput('shirtLink', 'Separate link for shirts', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'Optional. Leave empty to use the link above.')) +
+      fold('msg', 'Messages to guests', esc(s.announcement ? 'Announcement is showing' : 'No announcement') + (s.chatLink ? ' · group chat on' : ''),
+        area('announcement', 'Announcement for participants', 'Shown at the top of every participant’s dashboard.') +
+        setInput('chatLink', 'Group chat link', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'Optional. Adds a “Group chat” button to the dashboard.') +
+        setInput('contact', 'Contact line for questions', 'placeholder="Text Dae at …"', 'Shown publicly at the bottom of the event page.')) +
+      fold('waiver', 'Waiver', 'Draft wording. Review before sharing.',
+        area('waiverText', 'Waiver text', '', 'This is a starting draft. Have it reviewed, and add any wording Metro Parks or your insurer requires, before opening registration.', 'min-height:180px;font-size:14px')) +
+      '<div class="set-save"><span id="set-dirty" role="status"' + (S.setDirty ? '' : ' hidden') + '>Unsaved changes</span><button class="btn" type="submit">Save event details</button></div></form>' +
       sheetCard +
-      '<div class="card"><h2>Export</h2><p>Spreadsheet-ready files for the playbook’s Participants and Bib assignments tabs. The participants file includes emergency contacts, so keep it private.</p>' +
+      '<details class="card fold set" data-fold="export"' + (S.openSet && S.openSet['export'] ? ' open' : '') + '><summary><span><b>Export</b><small>Download the participant and bib lists</small></span></summary><div class="fold-body"><p>Spreadsheet-ready files for the playbook’s Participants and Bib assignments tabs. The participants file includes emergency contacts, so keep it private.</p>' +
       '<div class="rowbtns"><button class="btn btn-small" data-act="csv" data-kind="participants">Download participants</button><button class="btn btn-small btn-line" data-act="csv-copy" data-kind="participants">Copy</button></div>' +
-      '<div class="rowbtns"><button class="btn btn-small" data-act="csv" data-kind="bibs">Download bib list</button><button class="btn btn-small btn-line" data-act="csv-copy" data-kind="bibs">Copy</button></div></div>' +
-      (S.sheetUrl ? '<div class="card"><h2>This device</h2><p>Signing out removes the passcode and the saved copy of the list from this device. Nothing in the sheet changes.</p><div class="rowbtns"><button class="btn btn-small btn-line" data-act="signout">Sign out</button></div></div>' : '');
+      '<div class="rowbtns"><button class="btn btn-small" data-act="csv" data-kind="bibs">Download bib list</button><button class="btn btn-small btn-line" data-act="csv-copy" data-kind="bibs">Copy</button></div></div></details>' +
+      (S.sheetUrl ? '<details class="card fold set" data-fold="device"' + (S.openSet && S.openSet.device ? ' open' : '') + '><summary><span><b>This device</b><small>Lock or sign out</small></span></summary><div class="fold-body"><p>The organizer area asks for your passcode every time the app is opened, and after 10 minutes away. Signing out also removes the saved copy of the list from this device. Nothing in the sheet changes.</p><div class="rowbtns"><button type="button" class="btn btn-small" data-act="lock-org">Lock now</button><button class="btn btn-small btn-line" data-act="signout">Sign out</button></div></div></details>' : '');
   }
 
   function yn(v) { return v ? 'Yes' : 'No'; }
@@ -2681,8 +2776,13 @@ var Core = (function () {
   window.addEventListener('hashchange', route);
 
   /* ---------------- events ---------------- */
+  document.addEventListener('toggle', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-fold');
+    if (k) { S.openSet = S.openSet || {}; S.openSet[k] = e.target.open; }
+  }, true);
   document.addEventListener('input', function (e) {
     var t = e.target, name = t.getAttribute && t.getAttribute('data-f');
+    if (t.getAttribute && t.getAttribute('data-s') && !S.setDirty) { S.setDirty = true; var flag = document.getElementById('set-dirty'); if (flag) flag.hidden = false; }
     if (name) {
       if (t.type === 'checkbox') S.form[name] = t.checked;
       else if (name === 'shirt') S.form.shirt = t.value === 'yes';
@@ -2775,7 +2875,7 @@ var Core = (function () {
       return api('saveSettings', { key: S.key, settings: out }).then(function (res) {
         if (!res.ok) return toast(errText(res), true);
         S.settings = Core.mergeSettings(res.settings); store.set('settingsCache', res.settings);
-        toast('Event details saved'); loadEvent();
+        S.setDirty = false; toast('Event details saved'); loadEvent(); if (S.view === 'organizer' && S.tab === 'settings') renderOrgBody();
       });
     }
     if (id === 'connect') {
@@ -2824,10 +2924,8 @@ var Core = (function () {
     }
     if (act === 'give-now') {
       var amt = document.getElementById('give-amount'), bad = document.getElementById('give-err');
-      if (!(Core.money(amt.value) > 0)) { bad.hidden = false; amt.setAttribute('aria-invalid', 'true'); amt.setAttribute('aria-describedby', 'give-err'); return amt.focus(); }
-      bad.hidden = true;
-      var win = window.open(payUrl(payLink('donationLink'), amt.value, me()), '_blank', 'noopener');
-      if (!win) location.href = payUrl(payLink('donationLink'), amt.value, me());
+      if (!(Core.money(amt.value) > 0)) { e.preventDefault(); bad.hidden = false; amt.setAttribute('aria-invalid', 'true'); amt.setAttribute('aria-describedby', 'give-err'); return amt.focus(); }
+      bad.hidden = true; t.setAttribute('href', payUrl(payLink('donationLink'), amt.value, me()));   /* then the link opens by itself */
       return;
     }
     if (act === 'jump' || act === 'skip') {
@@ -2871,11 +2969,7 @@ var Core = (function () {
       S.orgEntry = S.last.org; S.last = null; S.form = Object.assign(blankForm(), keep); S.step = 0; S.errors = {};
       renderRegister(); return focusStep();
     }
-    if (act === 'pay-done' || act === 'pay-later') {
-      if (act === 'pay-done') {
-        S.last.saidPaid = true;
-        S.mine.forEach(function (m) { if (m.id === S.last.reg.id) m.saidPaid = true; }); store.set('mine', S.mine);
-      }
+    if (act === 'pay-next') {
       S.last.payStep = false; renderDone(); return focusStep();
     }
     if (act === 'clear-last') { S.last = null; S.form = blankForm(); S.orgEntry = false; return; }
@@ -2904,7 +2998,7 @@ var Core = (function () {
     }
     if (act === 'restore-reg') { if (change(id, { status: 'Registered' })) { closeDlg(); toast('Registration restored'); } return; }
     if (act === 'copy-shirts') {
-      var paid = active().filter(function (r) { return r.shirt && (r.shirtPaid || shirtFree(S.settings)); }), sizes = Core.list(S.settings.shirtSizes);
+      var paid = active().filter(shirtSettled), sizes = Core.list(S.settings.shirtSizes);
       return copyText('The Thirty-One Run shirt order' + (shirtFree(S.settings) ? ': ' : ' (paid): ') + sizes.map(function (z) { return z + ' × ' + paid.filter(function (r) { return r.shirtSize === z; }).length; }).join(', ') + '. Total ' + paid.length + '.', 'Order summary copied');
     }
     if (act === 'copy-gas') { var box = document.getElementById('gas'); if (box) box.select(); return copyText(GAS_CODE, 'Script copied'); }
