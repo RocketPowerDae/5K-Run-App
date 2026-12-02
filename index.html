@@ -958,6 +958,12 @@ main:focus, h2[tabindex="-1"]:focus, h1[tabindex="-1"]:focus { outline: none; }
 .checkrow > .btn { white-space: normal; max-width: 132px; line-height: 1.25; }
 .table th.n:last-child, .table td.n:last-child { padding-right: 6px; }
 
+/* Required-field gate and payment status */
+.btn[aria-disabled="true"] { opacity: .45; }
+.pay-status { margin: 4px 0 6px; padding: 12px 14px; border: 1px solid var(--gold); border-radius: 6px; font-weight: 700; font-size: 14px; letter-spacing: .04em; text-align: center; }
+.done .pay-status { color: var(--ivory); }
+.paynow .hint a, .pay-later a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+
 </style>
 </head>
 <body>
@@ -1557,7 +1563,7 @@ var Core = (function () {
   }
   function payButton(tpl, amount, label, reg) {
     var u = payUrl(tpl, amount, reg);
-    return u ? '<a class="btn btn-gold btn-block" href="' + esc(u) + '" target="_blank" rel="noopener">' + label + ARROW + '<span class="sr"> (opens the payment page in a new tab)</span></a>' : '';
+    return u ? '<a class="btn btn-gold btn-block" href="' + esc(u) + '" target="_blank" rel="noopener" data-act="pay-open" data-id="' + esc(reg ? reg.id : '') + '">' + label + ARROW + '<span class="sr"> (opens the payment page in a new tab)</span></a>' : '';
   }
   /* ---- shirt pricing ----
      A donation of the suggested amount or more includes the shirt. A smaller donation comes off the shirt price.
@@ -1610,12 +1616,21 @@ var Core = (function () {
     return plan.shirtOwed && d ? 'Pay by ' + esc(longDate(d)) + ' to keep your shirt order.' : '';
   }
   function lapsedNote() { return 'Shirt order cancelled. It wasn’t paid by ' + esc(longDate(S.settings.shirtDeadline)) + '.'; }
+  /* Opening the pay link is all the app can see. From then on the payment shows as pending until an organizer confirms it. */
+  function payAgain(plan, reg) {
+    return '<a href="' + esc(payUrl(plan.link, plan.total, reg)) + '" target="_blank" rel="noopener" data-act="pay-open" data-id="' + esc(reg.id) + '">' + (cashTag(plan.link) ? 'Open Cash App again' : 'Open the payment page again') + '</a>';
+  }
+  function markPayOpened(id) {
+    S.mine.forEach(function (m) { if (m.id === id) m.payOpened = true; }); store.set('mine', S.mine);
+    if (S.last && S.last.reg && S.last.reg.id === id) S.last.reg.payOpened = true;
+  }
   function payPanel(reg) {
     var plan = payPlan(reg), out = '';
     if (plan.lapsed) out += '<p class="callout">' + lapsedNote() + '</p>';
     if (plan.total > 0 && plan.link) {
-      out += payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), reg) +
-        (deadlineNote(plan) ? '<p class="hint">' + deadlineNote(plan) + '</p>' : '');
+      out += reg.payOpened
+        ? '<p class="pay-status" role="status">Payment pending confirmation</p><p class="hint">' + payAgain(plan, reg) + '</p>'
+        : payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), reg) + (deadlineNote(plan) ? '<p class="hint">' + deadlineNote(plan) + '</p>' : '');
     }
     return out ? '<div class="paynow">' + out + '</div>' : '';
   }
@@ -1893,16 +1908,30 @@ var Core = (function () {
         '<div class="sheet-body">' + stagesHTML(list, step) + '<p class="caps step-count">' + (S.orgEntry ? 'Organizer entry · ' : '') + 'Step ' + (S.step + 1) + ' of ' + list.length + '</p>' + stepBody(step) +
         '<div class="nav' + (S.step === 0 ? ' solo' : '') + '">' +
           (S.step > 0 ? '<button type="button" class="btn btn-line" data-act="back">Back</button>' : '') +
-          '<button type="submit" class="btn' + (isLast ? ' btn-gold' : '') + '"' + (S.submitting ? ' disabled' : '') + '>' + (isLast ? (S.submitting ? 'Registering…' : 'Complete registration') : 'Continue') + '</button>' +
+          '<button type="submit" id="next" class="btn' + (isLast ? ' btn-gold' : '') + '"' + (S.submitting ? ' disabled' : '') + (stepReady(step) ? '' : ' aria-disabled="true"') + '>' + (isLast ? (S.submitting ? 'Registering…' : 'Complete registration') : 'Continue') + '</button>' +
         '</div></div></form></div></div>';
   }
 
+  /* The Continue button stays dimmed until every required field on the step is filled in. Tapping it early says what is missing. */
+  function stepReady(step) { return !Object.keys(checkStep(step)).length; }
+  function syncNext() {
+    var btn = document.getElementById('next'); if (!btn || S.view !== 'register' || S.last) return;
+    var list = steps(), step = list[Math.min(S.step, list.length - 1)];
+    if (stepReady(step)) btn.removeAttribute('aria-disabled'); else btn.setAttribute('aria-disabled', 'true');
+  }
   function checkStep(step) {
     var f = S.form, errs = {};
     if (step === 'shirt' && f.shirt === null) errs.shirt = 'Choose whether to add a shirt.';
     if (step === 'donation') {
       if (!f.donationChoice) errs.donation = 'Choose an option. “Not this time” is fine.';
       else if (f.donationChoice === 'other' && !(Core.money(f.donationOther) > 0)) errs.donation = 'Enter a dollar amount, like 25.';
+    }
+    if (step === 'emergency') {
+      /* An emergency contact has to be someone else. A parent registering a child may share the child's phone. */
+      var flat = function (v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); };
+      var tail = function (v) { return Core.digits(v).slice(-10); };
+      if (flat(f.ecName) && flat(f.ecName) === flat(f.firstName + ' ' + f.lastName)) errs.ecName = 'Your emergency contact can’t be you. Enter someone else.';
+      if (f.ageCategory !== 'Under 18' && tail(f.phone).length >= 7 && tail(f.ecPhone) === tail(f.phone)) errs.ecPhone = 'Use a different number from your own.';
     }
     var data = Object.assign({}, f, { shirt: f.shirt === true, donation: giftValue() });
     var norm = Core.normalize(data), fields = STEP_FIELDS[step], i, probe, bad;
@@ -1990,34 +2019,33 @@ var Core = (function () {
       '<h1 tabindex="-1">Pay to finish</h1><p class="lede">You’re registered, ' + esc(r.firstName) + '. Bib ' + esc(bibNo(r.bib)) + ' is yours.</p>' +
       payLines(plan, 'Total to pay') +
       (plan.unpriced ? '<p class="hint">You’ll pay for the shirt once its price is confirmed.</p>' : '') +
-      '<div class="paynow">' + payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), r) + payHelp(plan) + '</div>' +
-      '<div class="nav solo"><button type="button" class="btn" data-act="pay-next">Continue to my bib</button></div>' +
-      '<p class="hint pay-later">You can also pay later from your dashboard.' + (late ? ' ' + late : '') + '</p>' +
+      (r.payOpened
+        ? '<p class="pay-status" role="status">Payment pending confirmation</p>' +
+          '<div class="nav solo"><button type="button" class="btn" data-act="pay-next">View my bib</button></div>' +
+          '<p class="hint pay-later">' + payAgain(plan, r) + '</p>'
+        : '<div class="paynow">' + payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), r) + payHelp(plan) + '</div>' +
+          '<div class="nav solo"><button type="button" class="btn btn-line" data-act="pay-next">Pay later</button></div>' +
+          (late ? '<p class="hint pay-later">' + late + '</p>' : '')) +
       '</div></div></div></div>';
   }
   function renderDone() {
     var r = S.last.reg, s = S.settings, items = [];
     if (S.last.shirtClosed) items.push('<li><b>Shirt orders have closed,</b> so this registration was saved without one.</li>');
-    var plan = payPlan(r), late = deadlineNote(plan), payBtn = plan.total > 0 ? payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), r) : '';
-    var owing = payBtn ? 'Awaiting payment.' : '';
-    if (r.shirt) items.push('<li><b>Shirt, size ' + esc(r.shirtSize) + '.</b> ' + (shirtFree(s) ? 'It’s free. Pick it up at check-in.' : shirtSettled(r) ? (r.shirtPaid ? 'Paid.' : 'Included with your donation.') + ' Pick it up at check-in.' : plan.lapsed ? lapsedNote() : (shirtCost(r.donation) === 0 ? 'Included with your donation. ' + late : (payBtn && !plan.unpriced ? owing + ' ' + late : (s.payNote ? esc(s.payNote) : 'Payment details to follow.')))) + '</li>');
-
-
-    if (r.donation > 0) items.push('<li><b>Donation, ' + esc(Core.moneyText(r.donation)) + '.</b> Thank you. ' + (r.donationPaid ? 'Received.' : (owing || giftNote(s))) + '</li>');
-    items.push('<li><b>Race-week details</b> come by email.</li>');
-    items.push('<li><b>On race morning,</b> pick up this bib at check-in' + (s.checkInTime ? ' from ' + esc(s.checkInTime) : '') + ' and pin it to your front.</li>');
-    if (!S.last.org) items.push('<li><b>Lost this page?</b> Use “Find my bib” on the event page.</li>');
+    var plan = payPlan(r), late = deadlineNote(plan), owes = plan.total > 0 && !!plan.link;
+    var owing = owes ? (r.payOpened ? 'Pending confirmation.' : 'Awaiting payment.') : '';
+    if (r.shirt) items.push('<li><b>Shirt, size ' + esc(r.shirtSize) + '.</b> ' + (shirtFree(s) ? 'Free. Pick it up at check-in.' : shirtSettled(r) ? (r.shirtPaid ? 'Paid.' : 'Included with your donation.') : plan.lapsed ? lapsedNote() : (shirtCost(r.donation) === 0 ? 'Included with your donation.' : (owes && !plan.unpriced ? owing : (s.payNote ? esc(s.payNote) : 'Payment details to follow.')))) + '</li>');
+    if (r.donation > 0) items.push('<li><b>Donation, ' + esc(Core.moneyText(r.donation)) + '.</b> ' + (r.donationPaid ? 'Received.' : (owing || giftNote(s))) + '</li>');
     app.innerHTML = previewStrip() + '<div class="flow" role="main"><div class="wrap done">' +
       bibHTML(r.bib, r.firstName) +
-      '<h1 tabindex="-1">' + (S.last.duplicate ? esc(r.firstName) + ' is <em>already in.</em>' : (S.last.org ? esc(r.firstName) + ' is <em>registered.</em>' : 'You’re in, <em>' + esc(r.firstName) + '.</em>')) + '</h1>' +
-      '<p>' + (S.last.duplicate ? 'This person was registered earlier, so nothing new was added. Here’s the bib on file.' : 'Bib ' + esc(bibNo(r.bib)) + ' is ' + (S.last.org ? 'theirs' : 'yours') + ' for ' + ({ Run: 'running', Jog: 'jogging', Walk: 'walking' }[r.participation] || 'covering') + ' 3.1 miles.') + '</p>' +
+      '<h1 tabindex="-1">' + (S.last.duplicate ? esc(r.firstName) + ' is <em>already in.</em>' : (S.last.org ? esc(r.firstName) + ' is <em>registered.</em>' : 'Registration <em>complete.</em>')) + '</h1>' +
+      '<p>' + (S.last.duplicate ? 'This person was registered earlier, so nothing new was added.' : 'Bib ' + esc(bibNo(r.bib)) + ' is ' + (S.last.org ? 'theirs.' : 'yours, ' + esc(r.firstName) + '.')) + '</p>' +
       '<p class="code">Confirmation code <b>' + esc(r.id) + '</b></p>' +
-      (payBtn ? '<div class="paynow">' + payBtn + payHelp(plan) + '</div>' : '') +
-      (S.last.org ? '' : '<a class="btn btn-gold btn-block" href="#me" data-act="clear-last" style="margin-top:18px">Start getting ready' + ARROW + '</a>') +
-      '<ul class="next">' + items.join('') + '</ul>' +
-      '<div class="hero-actions"><button class="btn" data-act="another">' + (S.last.org ? 'Add another person' : 'Register another person') + '</button>' +
-      (S.last.org ? '<a class="btn btn-line" href="#organizer" data-act="clear-last">Back to organizer</a>' : '<a class="btn btn-line" href="#home" data-act="clear-last">Back to event info</a>') + '</div>' +
-      (S.last.org ? '' : '<p class="done-extra"><button type="button" class="link" data-act="share">Invite someone</button>' + (standalone() ? '' : '<button type="button" class="link" data-act="install">Add this app to your home screen</button>') + '</p>') +
+      (S.last.org ? '' : payPanel(r)) +
+      (items.length ? '<ul class="next">' + items.join('') + '</ul>' : '') +
+      (S.last.org
+        ? '<div class="hero-actions"><button class="btn" data-act="another">Add another person</button><a class="btn btn-line" href="#organizer" data-act="clear-last">Back to organizer</a></div>'
+        : '<a class="btn btn-gold btn-block" href="#me" data-act="clear-last" style="margin-top:18px">Go to dashboard' + ARROW + '</a>' +
+          '<p class="done-extra"><button type="button" class="link" data-act="another">Register another person</button></p>') +
       '</div></div>';
   }
 
@@ -2802,6 +2830,7 @@ var Core = (function () {
         t.removeAttribute('aria-invalid');
       }
       if (name === 'firstName') { var b = document.getElementById('bibname'); if (b) { var v = t.value.trim(); b.textContent = v || 'Your name'; b.className = v ? '' : 'blank'; } }
+      syncNext();
       return;
     }
     if (t.id === 'q') { S.q = t.value; renderList(); }
@@ -2926,6 +2955,7 @@ var Core = (function () {
       var box = document.getElementById('f-donationOther'); S.form.donationOther = t.getAttribute('data-n');
       if (box) { box.value = S.form.donationOther; box.removeAttribute('aria-invalid'); }
       if (S.errors.donation) { delete S.errors.donation; var em = document.getElementById('e-donation'); if (em) em.remove(); }
+      syncNext();
       return;
     }
     if (act === 'give-now') {
@@ -2974,6 +3004,11 @@ var Core = (function () {
       var keep = S.last.org ? {} : { email: S.form.email, phone: S.form.phone, ecName: S.form.ecName, ecPhone: S.form.ecPhone, ecRelation: S.form.ecRelation };
       S.orgEntry = S.last.org; S.last = null; S.form = Object.assign(blankForm(), keep); S.step = 0; S.errors = {};
       renderRegister(); return focusStep();
+    }
+    if (act === 'pay-open') {
+      /* Let the link open first, then show the payment as pending. */
+      markPayOpened(id); setTimeout(function () { if (S.view === 'register' || S.view === 'me' || S.view === 'bib') { render(); if (S.view === 'register') focusStep(); } }, 700);
+      return;
     }
     if (act === 'pay-next') {
       S.last.payStep = false; renderDone(); return focusStep();
