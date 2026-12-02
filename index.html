@@ -1602,21 +1602,20 @@ var Core = (function () {
   /* How the pay button behaves, and what to do when the payment app does not open by itself. */
   function payHelp(plan) {
     var tag = cashTag(plan.link), amt = esc(Core.moneyText(plan.total));
-    if (!tag) return '<p class="hint">Opens the payment page in a new tab. Put your name in the note so your payment can be matched to you.</p>';
-    return '<p class="hint">On a phone this opens Cash App with ' + amt + ' ready to send to <b>' + esc(tag) + '</b>. Put your name in the note. On a computer or tablet, scan the code it shows with your phone.</p>' +
-      '<p class="hint">Cash App didn’t open? Send ' + amt + ' to <b>' + esc(tag) + '</b> from the app.</p>';
+    if (!tag) return '<p class="hint">Add your name in the note.</p>';
+    return '<p class="hint">Add your name in the note. Didn’t open? Send ' + amt + ' to <b>' + esc(tag) + '</b> in Cash App.</p>';
   }
   function deadlineNote(plan) {
     var d = S.settings.shirtDeadline;
-    return plan.shirtOwed && d ? 'Shirt orders not paid by ' + esc(longDate(d)) + ' are cancelled automatically.' : '';
+    return plan.shirtOwed && d ? 'Pay by ' + esc(longDate(d)) + ' to keep your shirt order.' : '';
   }
-  function lapsedNote() { return 'Your shirt order was cancelled because it wasn’t paid by ' + esc(longDate(S.settings.shirtDeadline)) + '.'; }
+  function lapsedNote() { return 'Shirt order cancelled. It wasn’t paid by ' + esc(longDate(S.settings.shirtDeadline)) + '.'; }
   function payPanel(reg) {
     var plan = payPlan(reg), out = '';
     if (plan.lapsed) out += '<p class="callout">' + lapsedNote() + '</p>';
     if (plan.total > 0 && plan.link) {
       out += payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), reg) +
-        '<p class="hint">This shows as paid once the organizer confirms it. ' + deadlineNote(plan) + '</p>';
+        (deadlineNote(plan) ? '<p class="hint">' + deadlineNote(plan) + '</p>' : '');
     }
     return out ? '<div class="paynow">' + out + '</div>' : '';
   }
@@ -1640,7 +1639,7 @@ var Core = (function () {
       if (changed) { store.set('mine', S.mine); if (S.view === 'me' || S.view === 'bib' || S.view === 'home') render(); }
     });
   }
-  function giftPitch(s) { return s.donationPitch ? esc(s.donationPitch) : 'The run is free for everyone. If you’d like to give, any amount is welcome.'; }
+  function giftPitch(s) { return s.donationPitch ? esc(s.donationPitch) : 'The run is free. Any amount is welcome.'; }
 
   /* ---------------- event page: a short hero, then cards that open one topic at a time ---------------- */
   ICONS.share = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.500l4 4M6 11H5v9h14v-9h-1"/></svg>';
@@ -1711,10 +1710,10 @@ var Core = (function () {
       return '<p class="lede-in">' + giftPitch(s) + '</p>' + (payLink('donationLink')
         ? '<div class="field"><label for="give-amount">Amount in dollars</label><div class="money"><span aria-hidden="true">$</span><input class="input" id="give-amount" inputmode="decimal" autocomplete="off" value="' + (sug ? esc(sug) : '') + '"></div><p class="err" id="give-err" hidden>Enter a dollar amount, like 25.</p></div>' +
           '<div class="rowbtns"><a class="btn btn-gold btn-block" id="give-link" data-act="give-now" target="_blank" rel="noopener" href="' + esc(payUrl(payLink('donationLink'), sug || 0, me())) + '">Donate now' + ARROW + '</a></div>' + payHelp({ link: payLink('donationLink'), total: 0 }).replace(/\$0/g, 'your amount')
-        : '<p class="callout">' + giftNote(s) + '</p>' + (canRegister() ? '<p class="hint">You can also add a donation when you register.</p>' : ''));
+        : '<p class="callout">' + giftNote(s) + '</p>');
     }
-    if (key === 'plan') return '<p class="lede-in">Everyone who registers gets an 8-week plan with three sessions a week, at three levels: walk, walk/jog, and run. Tick off workouts as you go and watch your progress build toward race day.</p>' +
-      '<p class="hint">Training is optional. You’re welcome at the start line either way.</p>' +
+    if (key === 'plan') return '<p class="lede-in">An 8-week plan, three sessions a week, at three levels: walk, walk/jog, and run.</p>' +
+      '<p class="hint">Training is optional.</p>' +
       '<div class="rowbtns">' + (S.mine.length ? '<a class="btn btn-gold btn-block" href="#training" data-act="close-dlg-go">Open my training plan' + ARROW + '</a>' : (canRegister() ? '<a class="btn btn-gold btn-block" href="#register" data-act="close-dlg-go">Register to start' + ARROW + '</a>' : '')) + '</div>';
     return '';
   }
@@ -1761,7 +1760,7 @@ var Core = (function () {
     if (f.donationChoice === 'other') return f.donationOther;
     return 0;
   }
-  function giftNote(s) { return s.donationNote ? esc(s.donationNote) : 'The organizer will send details on how to give.'; }
+  function giftNote(s) { return s.donationNote ? esc(s.donationNote) : 'Payment details to follow.'; }
   function stagesHTML(list, step) {
     var groups = [['Participant', ['you', 'race', 'emergency']], ['Add-ons', ['shirt', 'donation']], ['Review', ['waiver', 'review']], ['Pay', ['pay']]], shown = [], cur = 0, i;
     for (i = 0; i < groups.length; i++) {
@@ -1785,13 +1784,13 @@ var Core = (function () {
   function stepBody(step) {
     var f = S.form, s = S.settings, h = '';
     if (step === 'you') {
-      h = '<h1 tabindex="-1">Who’s taking part?</h1><p class="lede">One registration per person. You can add family members after this one.</p>' +
+      h = '<h1 tabindex="-1">Who’s taking part?</h1><p class="lede">One registration per person.</p>' +
         '<div class="two">' + fieldHTML('firstName', 'First name', 'autocomplete="given-name" autocapitalize="words"') + fieldHTML('lastName', 'Last name', 'autocomplete="family-name" autocapitalize="words"') + '</div>' +
         fieldHTML('email', 'Email', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none"', { optional: S.orgEntry, hint: 'Race-week details are sent here.' }) +
         fieldHTML('phone', 'Mobile phone', 'type="tel" inputmode="tel" autocomplete="tel"', { optional: S.orgEntry });
     } else if (step === 'race') {
       var blurbs = { Run: 'Push the pace', Jog: 'Easy and steady', Walk: 'Stroll the full 3.1' };
-      h = '<h1 tabindex="-1">How will you take the course?</h1><p class="lede">Every pace gets the same medal. This just helps with planning.</p>' +
+      h = '<h1 tabindex="-1">How will you take the course?</h1><p class="lede">Every pace gets the same medal.</p>' +
         '<div class="field' + (S.errors.participation ? ' bad' : '') + '"><span class="label" id="l-part">I plan to</span><div class="choices" role="radiogroup" aria-labelledby="l-part">' +
         Core.PARTICIPATION.map(function (p) {
           return '<label class="choice"><input type="radio" name="participation" data-f="participation" value="' + p + '"' + (f.participation === p ? ' checked' : '') + '><span><b>' + p + '</b><small>' + blurbs[p] + '</small></span></label>';
@@ -1800,11 +1799,11 @@ var Core = (function () {
         '<option value="">Prefer not to say</option>' + Core.AGES.map(function (a) { return '<option' + (f.ageCategory === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></div>' +
         (f.ageCategory === 'Under 18' ? fieldHTML('guardian', 'Parent or guardian’s full name', 'autocomplete="name" autocapitalize="words"', { hint: 'They sign the waiver on the next steps.' }) : '');
     } else if (step === 'emergency') {
-      h = '<h1 tabindex="-1">Emergency contact</h1><p class="lede">Someone we can call on race morning if you need help. Ideally a person who isn’t on the course with you.</p>' +
+      h = '<h1 tabindex="-1">Emergency contact</h1><p class="lede">Someone we can call on race morning.</p>' +
         fieldHTML('ecName', 'Their full name', 'autocapitalize="words"') +
         fieldHTML('ecPhone', 'Their phone number', 'type="tel" inputmode="tel"') +
         fieldHTML('ecRelation', 'Relationship to you', 'autocapitalize="words"', { optional: true }) +
-        '<p class="callout">Only the organizer and safety volunteers can see this.</p>';
+        '<p class="callout">Kept private. Used only in an emergency.</p>';
     } else if (step === 'shirt') {
       var sizes = Core.list(s.shirtSizes);
       h = '<h1 tabindex="-1">Official shirt</h1><p class="lede">' + (shirtFree(s) ? 'Optional and free. Black performance shirt with gold print.' : 'Optional. Black performance shirt with gold print, ' + esc(shirtPriceText(s)) + (s.donationsOn === 'yes' ? ', or included when you donate ' + esc(Core.moneyText(fullGift())) + ' or more.' : ', paid ahead of time.')) + '</p>' +
@@ -1816,8 +1815,7 @@ var Core = (function () {
         (f.shirt === true ? '<div class="field' + (S.errors.shirtSize ? ' bad' : '') + '"><span class="label" id="l-size">Size</span><div class="choices sizes" role="radiogroup" aria-labelledby="l-size">' +
           sizes.map(function (z) { return '<label class="choice"><input type="radio" name="shirtSize" data-f="shirtSize" value="' + esc(z) + '"' + (f.shirtSize === z ? ' checked' : '') + '><span><b>' + esc(z) + '</b></span></label>'; }).join('') +
           '</div>' + errLine('shirtSize') + '</div>' +
-          '<p class="callout">' + (shirtFree(s) ? 'Pick it up at check-in on race morning.' + (s.shirtDeadline ? ' Shirt orders close ' + esc(longDate(s.shirtDeadline)) + '.' : '') : s.payNote ? esc(s.payNote) : (payLink('shirtLink') || payLink('donationLink') ? 'You’ll pay on the last step.' : 'The organizer will send payment details.') +
-          (s.shirtDeadline ? ' Shirt orders not paid by ' + esc(longDate(s.shirtDeadline)) + ' are cancelled automatically.' : ' Shirts are ordered once they’re paid for.')) + '</p>' : '');
+          '<p class="callout">' + (shirtFree(s) ? 'Pick it up at check-in on race morning.' + (s.shirtDeadline ? ' Shirt orders close ' + esc(longDate(s.shirtDeadline)) + '.' : '') : s.payNote ? esc(s.payNote) : (s.shirtDeadline ? 'Pay by ' + esc(longDate(s.shirtDeadline)) + ' to keep your order.' : 'Shirts are ordered once paid.')) + '</p>' : '');
     } else if (step === 'donation') {
       var sug = suggestedGift();
       function gift(value, label, small, cls) {
@@ -1825,7 +1823,7 @@ var Core = (function () {
       }
       var withShirt = f.shirt === true && steps().indexOf('shirt') >= 0 && !shirtFree(s), sp = Core.money(s.shirtPrice);
       h = '<h1 tabindex="-1">Add a donation?</h1><p class="lede">' + giftPitch(s) + '</p>' +
-        (withShirt ? '<p class="callout">Give ' + esc(Core.moneyText(fullGift())) + ' or more and your shirt is included. ' + (sp > 0 ? 'Give less and it comes off the ' + esc(Core.moneyText(sp)) + ' shirt price, so you never pay more than ' + esc(Core.moneyText(sp)) + ' in total.' : 'A smaller donation counts toward the shirt price.') + '</p>' : '') +
+        (withShirt ? '<p class="callout">Give ' + esc(Core.moneyText(fullGift())) + ' or more and your shirt is included. ' + (sp > 0 ? 'A smaller donation comes off the ' + esc(Core.moneyText(sp)) + ' shirt price.' : 'A smaller donation comes off the shirt price.') + '</p>' : '') +
         '<div class="field' + (S.errors.donation ? ' bad' : '') + '"><span class="label sr" id="l-gift">Donation</span><div class="choices gifts" role="radiogroup" aria-labelledby="l-gift">' +
         (sug ? gift('set', 'Give ' + esc(Core.moneyText(sug)), withShirt ? 'Shirt included' : 'Suggested', 'gift-main') : '') +
         gift('other', sug ? 'Choose my amount' : 'Choose an amount', 'Any amount') +
@@ -1833,20 +1831,20 @@ var Core = (function () {
           '<div class="chips" role="group" aria-label="Quick amounts">' + [10, 20, 50, 100].map(function (n) { return '<button type="button" class="chip" data-act="gift-chip" data-n="' + n + '">$' + n + '</button>'; }).join('') + '</div></div>' : '') +
         gift('none', 'Not this time', '', 'quiet') + '</div>' +
         errLine('donation') + '</div>' +
-        (f.donationChoice === 'set' || f.donationChoice === 'other' ? '<p class="callout">' + (payLink('donationLink') ? 'You’ll pay on the last step, right after you finish registering.' : giftNote(s)) + '</p>' : '');
+        ((f.donationChoice === 'set' || f.donationChoice === 'other') && !payLink('donationLink') ? '<p class="callout">' + giftNote(s) + '</p>' : '');
     } else if (step === 'waiver') {
       h = '<h1 tabindex="-1">Waiver and photos</h1><p class="lede">Read the acknowledgment below, then sign by typing ' + (f.ageCategory === 'Under 18' ? 'the parent or guardian’s' : 'your') + ' full name.</p>' +
         '<div class="waiver" tabindex="0" role="region" aria-label="Waiver text">' + esc(s.waiverText) + '</div>' +
         '<div class="field' + (S.errors.waiverOk ? ' bad' : '') + '"><label class="check"><input type="checkbox" data-f="waiverOk"' + (f.waiverOk ? ' checked' : '') + '><span>I have read this acknowledgment and agree to it.</span></label>' + errLine('waiverOk') + '</div>' +
         fieldHTML('signature', f.ageCategory === 'Under 18' ? 'Parent or guardian signature' : 'Signature', 'autocomplete="name" autocapitalize="words" placeholder="Type full name"') +
         '<div class="field"><label class="check"><input type="checkbox" data-f="photoConsent"' + (f.photoConsent ? ' checked' : '') + '><span><b>Optional:</b> photos and video of me from the event may be shared, including on social media.</span></label>' +
-        '<p class="hint">Leave this unticked and the photographer will keep you out of shared photos.</p></div>';
+        '<p class="hint">Untick to stay out of shared photos.</p></div>';
     } else {
       var list = steps();
       function row(label, value, stepName) {
         return '<div><dt class="caps">' + label + '</dt><dd><span>' + value + '</span><button type="button" class="link" data-act="goto" data-step="' + list.indexOf(stepName) + '" aria-label="Edit ' + label.toLowerCase() + '">Edit</button></dd></div>';
       }
-      h = '<h1 tabindex="-1">Check your details</h1><p class="lede">Your bib number is assigned when you complete registration.</p><dl class="review">' +
+      h = '<h1 tabindex="-1">Check your details</h1><dl class="review">' +
         row('Name', esc(f.firstName + ' ' + f.lastName), 'you') +
         row('Contact', esc(f.email) + (f.email && f.phone ? '<br>' : '') + esc(f.phone) + (!f.email && !f.phone ? 'None given' : ''), 'you') +
         row('Taking part', esc(f.participation) + (f.ageCategory ? ' · ' + esc(f.ageCategory) : '') + (f.ageCategory === 'Under 18' ? '<br>Guardian: ' + esc(f.guardian) : ''), 'race') +
@@ -1858,7 +1856,7 @@ var Core = (function () {
         '</dl>' + (function () {
           var plan = payPlan({ shirt: f.shirt === true && list.indexOf('shirt') >= 0, shirtSize: f.shirtSize, donation: list.indexOf('donation') >= 0 ? Core.money(giftValue()) || 0 : 0 });
           if (!plan.link || !(plan.total > 0)) return '';
-          return '<p class="callout">Total to pay: <b>' + esc(Core.moneyText(plan.total)) + '</b>.' + (plan.items.some(function (it) { return it.text === 'Included with your donation'; }) ? ' Your shirt is included with your donation.' : '') + ' You’ll pay on the next screen, right after you complete registration.</p>';
+          return '<p class="callout">Total to pay: <b>' + esc(Core.moneyText(plan.total)) + '</b>.' + (plan.items.some(function (it) { return it.text === 'Included with your donation'; }) ? ' Shirt included.' : '') + '</p>';
         })() + (S.submitError ? '<p class="callout bad" role="alert">' + esc(S.submitError) + '</p>' : '');
     }
     return h;
@@ -1989,26 +1987,26 @@ var Core = (function () {
       '<div class="sheet-name"><b>' + esc(r.firstName) + '</b></div>' +
       '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="Registration progress"><i style="width:100%"></i></div>' +
       '<div class="sheet-body">' + stagesHTML(steps().concat(['pay']), 'pay') + '<p class="caps step-count">Last step</p>' +
-      '<h1 tabindex="-1">Pay to finish</h1><p class="lede">You’re registered, ' + esc(r.firstName) + '. Bib ' + esc(bibNo(r.bib)) + ' is yours. Here’s what you chose.</p>' +
+      '<h1 tabindex="-1">Pay to finish</h1><p class="lede">You’re registered, ' + esc(r.firstName) + '. Bib ' + esc(bibNo(r.bib)) + ' is yours.</p>' +
       payLines(plan, 'Total to pay') +
       (plan.unpriced ? '<p class="hint">You’ll pay for the shirt once its price is confirmed.</p>' : '') +
       '<div class="paynow">' + payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), r) + payHelp(plan) + '</div>' +
       '<div class="nav solo"><button type="button" class="btn" data-act="pay-next">Continue to my bib</button></div>' +
-      '<p class="hint pay-later">The organizer confirms each payment once it arrives. Not paying now? You can pay later from your dashboard.' + (late ? ' ' + late : '') + '</p>' +
+      '<p class="hint pay-later">You can also pay later from your dashboard.' + (late ? ' ' + late : '') + '</p>' +
       '</div></div></div></div>';
   }
   function renderDone() {
     var r = S.last.reg, s = S.settings, items = [];
     if (S.last.shirtClosed) items.push('<li><b>Shirt orders have closed,</b> so this registration was saved without one.</li>');
     var plan = payPlan(r), late = deadlineNote(plan), payBtn = plan.total > 0 ? payButton(plan.link, plan.total, 'Pay ' + esc(Core.moneyText(plan.total)) + payWord(plan.link), r) : '';
-    var owing = payBtn ? 'Waiting for payment. The organizer confirms it once it arrives.' : '';
-    if (r.shirt) items.push('<li><b>Shirt, size ' + esc(r.shirtSize) + '.</b> ' + (shirtFree(s) ? 'It’s free. Pick it up at check-in.' : shirtSettled(r) ? (r.shirtPaid ? 'Paid.' : 'Included with your donation.') + ' Pick it up at check-in.' : plan.lapsed ? lapsedNote() : (shirtCost(r.donation) === 0 ? 'Included with your donation once it arrives. ' + late : (payBtn && !plan.unpriced ? owing + ' ' + late : (s.payNote ? esc(s.payNote) : 'The organizer will send payment details. Shirts are ordered once paid.')))) + '</li>');
+    var owing = payBtn ? 'Awaiting payment.' : '';
+    if (r.shirt) items.push('<li><b>Shirt, size ' + esc(r.shirtSize) + '.</b> ' + (shirtFree(s) ? 'It’s free. Pick it up at check-in.' : shirtSettled(r) ? (r.shirtPaid ? 'Paid.' : 'Included with your donation.') + ' Pick it up at check-in.' : plan.lapsed ? lapsedNote() : (shirtCost(r.donation) === 0 ? 'Included with your donation. ' + late : (payBtn && !plan.unpriced ? owing + ' ' + late : (s.payNote ? esc(s.payNote) : 'Payment details to follow.')))) + '</li>');
 
 
     if (r.donation > 0) items.push('<li><b>Donation, ' + esc(Core.moneyText(r.donation)) + '.</b> Thank you. ' + (r.donationPaid ? 'Received.' : (owing || giftNote(s))) + '</li>');
-    items.push('<li><b>Race-week details</b> come by email: where to park, when to arrive, and the course.</li>');
+    items.push('<li><b>Race-week details</b> come by email.</li>');
     items.push('<li><b>On race morning,</b> pick up this bib at check-in' + (s.checkInTime ? ' from ' + esc(s.checkInTime) : '') + ' and pin it to your front.</li>');
-    if (!S.last.org) items.push('<li><b>Lost this page?</b> Use “Find my bib” on the event page with your email.</li>');
+    if (!S.last.org) items.push('<li><b>Lost this page?</b> Use “Find my bib” on the event page.</li>');
     app.innerHTML = previewStrip() + '<div class="flow" role="main"><div class="wrap done">' +
       bibHTML(r.bib, r.firstName) +
       '<h1 tabindex="-1">' + (S.last.duplicate ? esc(r.firstName) + ' is <em>already in.</em>' : (S.last.org ? esc(r.firstName) + ' is <em>registered.</em>' : 'You’re in, <em>' + esc(r.firstName) + '.</em>')) + '</h1>' +
@@ -2116,7 +2114,7 @@ var Core = (function () {
   function renderGate() {
     var mode = orgMode(), head = '<div class="gate" role="main"><div class="wrap"><a class="flow-back" href="#home">← Event page</a><h1>Organizer sign-in</h1>';
     if (mode === 'sheet') {
-      app.innerHTML = head + '<p class="lede">Enter the passcode you set in the Google Sheet script. This page asks for it every time the app is opened.</p>' +
+      app.innerHTML = head + '<p class="lede">Enter your passcode.</p>' +
         '<form id="gate" novalidate><div class="field' + (S.gateError ? ' bad' : '') + '"><label for="gatecode">Passcode</label>' +
         codeInput('gatecode', S.gateError ? ' aria-invalid="true" aria-describedby="e-gate"' : '') + (S.gateError ? '<p class="err" id="e-gate">' + esc(S.gateError) + '</p>' : '') + '</div>' +
         '<div class="nav solo"><button class="btn" type="submit"' + (S.checking ? ' disabled' : '') + '>' + (S.checking ? 'Checking…' : 'Sign in') + '</button></div></form></div></div>';
@@ -2243,7 +2241,7 @@ var Core = (function () {
       '<div class="stat"><b>' + n('Run') + ' · ' + n('Jog') + ' · ' + n('Walk') + '</b><span>Run · Jog · Walk</span></div>' +
       '<div class="stat"><b>' + a.filter(function (r) { return r.shirt; }).length + '</b><span>Shirts ordered</span></div>' +
       '<div class="stat"><b>' + esc(Core.moneyText(a.reduce(function (t, r) { return t + (Number(r.donation) || 0); }, 0))) + '</b><span>Donations pledged</span></div></div>' +
-      (S.trainSummary ? '<p class="fine">Training: ' + S.trainSummary.started + ' of ' + S.trainSummary.people + ' participants have logged a workout' + (S.trainSummary.started ? ', averaging ' + S.trainSummary.average + '% of the plan' : '') + '. Individual workouts and notes stay private.</p>' : '') +
+      (S.trainSummary ? '<p class="fine">Training: ' + S.trainSummary.started + ' of ' + S.trainSummary.people + ' participants have logged a workout' + (S.trainSummary.started ? ', averaging ' + S.trainSummary.average + '% of the plan' : '') + '.</p>' : '') +
       '<div class="toolbar"><input class="input" id="q" type="search" placeholder="Search name, email, or bib" value="' + esc(S.q) + '" aria-label="Search participants">' +
       '<button class="btn btn-small" data-act="add">Add person</button><button class="btn btn-small btn-line" data-act="refresh">Refresh</button></div><div id="list"></div>';
   }
@@ -2299,16 +2297,16 @@ var Core = (function () {
       return '<div class="checkrow"><span class="no" style="font-weight:800">' + esc(bibNo(r.bib)) + '</span><span class="who"><b>' + esc(r.firstName + ' ' + r.lastName) + '</b><span style="font-size:13px;color:var(--taupe-ink)">' + detail + '</span></span>' +
         '<button class="btn btn-small" data-act="' + act + '" data-id="' + esc(r.id) + '">' + label + '</button></div>';
     }
-    return '<div class="card" style="margin-top:0"><h2>Shirt order</h2><p>' + (dl ? 'Orders close ' + esc(longDate(dl)) + '. ' : '') + (free ? 'Shirts are free, so order every size requested once the deadline passes.' : 'Order only the paid quantities once the deadline passes. A donation of ' + esc(Core.moneyText(fullGift())) + ' or more includes the shirt, and a smaller donation comes off the shirt price.') + '</p>' +
+    return '<div class="card" style="margin-top:0"><h2>Shirt order</h2><p>' + (dl ? 'Orders close ' + esc(longDate(dl)) + '. ' : '') + (free ? 'Shirts are free, so order every size requested.' : 'Order only the paid quantities.') + '</p>' +
       '<table class="table"><thead><tr><th>Size</th><th class="n">Ordered</th>' + (free ? '' : '<th class="n">Paid</th>') + '</tr></thead><tbody>' + rows +
       '<tr><td><b>Total</b></td><td class="n"><b>' + a.length + '</b></td>' + (free ? '' : '<td class="n"><b>' + a.filter(shirtSettled).length + '</b></td>') + '</tr></tbody></table>' +
       '<div class="rowbtns"><button class="btn btn-small btn-line" data-act="copy-shirts">' + (free ? 'Copy order summary' : 'Copy paid order summary') + '</button></div></div>' +
-      (free ? '' : '<div class="card"><h2>Waiting on shirt payment</h2>' + (unpaid.length ? (dl ? '<p>Anyone still here after ' + esc(longDate(dl)) + ' has their shirt order cancelled automatically.</p>' : '') + '<div class="people">' + unpaid.map(function (r) {
+      (free ? '' : '<div class="card"><h2>Waiting on shirt payment</h2>' + (unpaid.length ? (dl ? '<p>Unpaid orders are cancelled after ' + esc(longDate(dl)) + '.</p>' : '') + '<div class="people">' + unpaid.map(function (r) {
         var cost = shirtCost(r.donation);
         if (cost === 0) return person(r, 'Size ' + esc(r.shirtSize) + ' · included with their ' + esc(Core.moneyText(r.donation)) + ' donation, not received yet', 'gift-paid', 'Mark received');
         return person(r, 'Size ' + esc(r.shirtSize) + ' · ' + (cost === null ? 'shirt price not set' : 'owes ' + esc(Core.moneyText(cost)) + ' for the shirt' + (r.donation > 0 ? ' on top of a ' + esc(Core.moneyText(r.donation)) + ' donation' : '')), 'paid', 'Mark paid');
       }).join('') + '</div>' : '<p>Every shirt ordered so far is paid.</p>') + '</div>' +
-      (gone.length ? '<div class="card"><h2>Shirt orders cancelled</h2><p>Not paid by ' + esc(longDate(dl)) + ', so these are left out of the order. Mark one paid to bring it back.</p><div class="people">' + gone.map(function (r) {
+      (gone.length ? '<div class="card"><h2>Shirt orders cancelled</h2><p>Not paid by ' + esc(longDate(dl)) + '. Mark one paid to bring it back.</p><div class="people">' + gone.map(function (r) {
         return person(r, 'Size ' + esc(r.shirtSize), 'paid', 'Mark paid');
       }).join('') + '</div></div>' : '')) + giftsCard();
   }
@@ -2356,7 +2354,7 @@ var Core = (function () {
       return '<div class="field"><label for="s-' + key + '">' + label + '</label><textarea class="textarea" id="s-' + key + '" data-s="' + key + '"' + (style ? ' style="' + style + '"' : '') + ' placeholder="' + ph + '">' + esc(s[key]) + '</textarea>' + (hint ? '<p class="hint">' + hint + '</p>' : '') + '</div>';
     }
     var tag = cashTag(payLink('donationLink') || payLink('shirtLink'));
-    return '<form id="settings" class="setform" novalidate><p class="set-intro">Tap a card to change it. One Save button at the bottom saves every card.</p>' +
+    return '<form id="settings" class="setform" novalidate><p class="set-intro">Tap a card to change it, then Save.</p>' +
       fold('day', 'Event day', esc((s.eventDate || 'Date to be announced') + ' · ' + (s.venue || 'venue to be announced')),
         '<p>Shown on the event page. Leave the date and venue empty until the park confirms them.</p>' +
         setInput('eventDate', 'Event date', 'placeholder="Saturday, February 20, 2027"', 'Shown as “February 2027, to be announced” while empty.') +
@@ -2713,7 +2711,7 @@ var Core = (function () {
             '<div><dt class="caps">Cooldown</dt><dd>' + esc(ss.cool) + '</dd></div><div><dt class="caps">Effort</dt><dd>' + esc(ss.effort) + '</dd></div></dl>' +
             (rec ? '<div class="two"><div class="field"><label for="mi-' + k + '">Distance in miles <span class="opt">(optional)</span></label><input class="input" id="mi-' + k + '" data-metric="miles" data-k="' + k + '" inputmode="decimal" value="' + (rec.miles ? esc(rec.miles) : '') + '"></div>' +
               '<div class="field"><label for="tm-' + k + '">Time in minutes <span class="opt">(optional)</span></label><input class="input" id="tm-' + k + '" data-metric="minutes" data-k="' + k + '" inputmode="numeric" value="' + (rec.minutes ? esc(rec.minutes) : '') + '"></div></div>' : '') +
-            '<div class="field"><label for="nt-' + k + '">My notes <span class="opt">(optional, private)</span></label><textarea class="textarea" id="nt-' + k + '" data-note="' + k + '" maxlength="500">' + esc(t.notes[k] || '') + '</textarea><p class="hint">Notes stay on this device. Nobody else can see them.</p></div>' +
+            '<div class="field"><label for="nt-' + k + '">My notes <span class="opt">(optional, private)</span></label><textarea class="textarea" id="nt-' + k + '" data-note="' + k + '" maxlength="500">' + esc(t.notes[k] || '') + '</textarea><p class="hint">Private to this device.</p></div>' +
             '<div class="rowbtns"><button type="button" class="btn ' + (rec ? 'btn-line' : 'btn-gold') + '" data-act="tick" data-k="' + k + '">' + (rec ? 'Undo completion' : 'Mark complete') + '</button></div></div>' : '') + '</li>';
       }
       html += '</ul></details>';
@@ -2721,10 +2719,10 @@ var Core = (function () {
     var ms = milestones(t);
     app.innerHTML = previewStrip() + topbar() + '<main class="pp" id="main"><div class="wrap">' + whoSwitch() +
       '<p class="caps eyebrow">' + (cw === 0 ? 'Starts ' + esc(dayLabel(trainStart(s))) : cw === 9 ? 'Plan complete' : 'Week ' + cw + ' of 8') + '</p><h1 tabindex="-1">Your 8-week plan</h1>' +
-      '<p class="lede-in">Three sessions a week with rest days between. Go by feel: repeat a week, swap days, or take extra rest whenever you need it. None of this is required to take part.</p>' +
+      '<p class="lede-in">Three sessions a week with rest days between. Go by feel. It’s all optional.</p>' +
       '<fieldset class="levels-wrap"><legend class="caps">Training level</legend><div class="choices levels">' + Core.LEVELS.map(function (lv) {
         return '<label class="choice"><input type="radio" name="level" value="' + lv + '"' + (t.level === lv ? ' checked' : '') + '><span><b>' + LEVEL_INFO[lv].name + '</b><small>' + LEVEL_INFO[lv].blurb + '</small></span></label>';
-      }).join('') + '</div><p class="hint">Switch any time. Workouts you’ve finished stay finished.</p></fieldset>' +
+      }).join('') + '</div><p class="hint">Switch any time.</p></fieldset>' +
       '<section class="card prog" aria-label="Training progress">' + progressBar(pct, 'Training completed') + '<p class="prog-line"><b>' + pct + '%</b> ' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts</p></section>' +
       '<details class="card fold"><summary>Before you start</summary><p>This plan is general guidance, not medical advice. If you have a health condition or haven’t exercised in a while, check with a doctor first. Stop if you feel chest pain, dizziness, faintness, or unusual shortness of breath, and get medical help.</p></details>' +
       html +
