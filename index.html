@@ -1369,6 +1369,14 @@ var Core = (function () {
     S.sheetUrl = normalizeSheetUrl(BUILT_IN_SHEET_URL) || fromLink || normalizeSheetUrl(store.get('sheetUrl', ''));
     if (fromLink && !normalizeSheetUrl(BUILT_IN_SHEET_URL)) store.set('sheetUrl', fromLink);
   })();
+  /* A returning visitor sees the right registration status at once, worked out from the dates saved on the
+     last visit, instead of a Register button that changes a moment later when the sheet answers. */
+  (function predictEvent() {
+    var seen = store.get('eventCache', null);
+    if (!S.sheetUrl || !seen) return;
+    S.eventCached = true; S.count = Number(seen.count) || 0;
+    S.state = Core.regState(S.settings, S.count, todayISO()); S.shirtOpen = Core.shirtOpen(S.settings, todayISO());
+  })();
 
   /* ---------------- data: Google Sheet when connected, this device otherwise ---------------- */
   function remote(action, payload) {
@@ -1410,7 +1418,7 @@ var Core = (function () {
       if (res.ok) {
         S.settings = Core.mergeSettings(res.settings); S.count = res.count; S.state = res.state; S.shirtOpen = res.shirtOpen;
         S.eventLoaded = true; S.eventError = '';
-        store.set('settingsCache', res.settings);
+        store.set('settingsCache', res.settings); store.set('eventCache', { count: res.count });
       } else {
         S.eventError = errText(res);
       }
@@ -1452,9 +1460,11 @@ var Core = (function () {
     if (!formLive()) {
       return '<div class="hero-actions">' + off('Registration opening soon') + details + '</div><p class="hero-status">Sign-ups aren’t open yet. It’s free to join.</p>';
     }
-    if (S.sheetUrl && !S.eventLoaded) {
+    if (S.sheetUrl && !S.eventLoaded && !S.eventCached) {
+      /* First visit: say nothing about dates until the sheet has answered, so the button never changes its mind. */
+      if (!S.eventError) return '<div class="hero-actions">' + off('Checking registration…') + details + '</div>' + find;
       return '<div class="hero-actions"><a class="btn btn-gold" href="#register">Register now' + ARROW + '</a>' + details + '</div>' +
-        '<p class="hero-status" role="status">' + (S.eventError ? esc(S.eventError) : 'Checking registration…') + '</p>' + find;
+        '<p class="hero-status" role="status">' + esc(S.eventError) + '</p>' + find;
     }
     if (S.state === 'open') {
       main = '<a class="btn btn-gold" href="#register">Register now' + ARROW + '</a>';
