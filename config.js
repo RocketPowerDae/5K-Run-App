@@ -6,5 +6,10 @@ window.T31_CONFIG = {
   /* Payment links. {amount} is replaced with the guest's amount.
      A link entered in Organizer > Settings takes priority over these. */
   donationLink: "https://cash.app/$MariahMcClerkin/{amount}",
-  shirtLink: "https://cash.app/$MariahMcClerkin/{amount}"
+  shirtLink: "https://cash.app/$MariahMcClerkin/{amount}",
+  /* Event facts shown until the same field is saved in Organizer > Settings. mapLink has no setting: change it here. */
+  eventDate: "Saturday, February 6, 2027",
+  venue: "Orchard Bend Park, 5605 Pettus Rd, Antioch, TN",
+  raceDay: "2027-02-06",
+  mapLink: "https://maps.apple/p/a9ZC9E7pkyxt_8"
 };
