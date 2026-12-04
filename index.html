@@ -972,6 +972,14 @@ svg.art { display: block; width: 100%; height: auto; background: #171717; fill: 
 .shirt-pic { overflow: hidden; }
 .shirt-pic svg.art { max-height: 190px; }
 
+/* Place and date under the title: each stays whole, and the dot drops out when they stack */
+.arch-foot { display: flex; flex-wrap: wrap; justify-content: center; column-gap: .5em; row-gap: 2px; }
+.arch-foot span { white-space: nowrap; }
+.arch-foot i { font-style: normal; }
+@media (max-width: 430px) { .arch-foot { flex-direction: column; align-items: center; } .arch-foot i { display: none; } }
+/* The 31 mark: its picture is 1.64 wide for 1 tall */
+.arch-31 { aspect-ratio: 1.64; }
+
 </style>
 </head>
 <body>
@@ -1492,7 +1500,7 @@ var Core = (function () {
   var STAR = '<svg class="arch-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 7.4 4.6 11.1 12 12-7.4.9-11.1 4.6-12 12-.9-7.4-4.6-11.1-12-12C7.4 11.1 11.1 7.4 12 0z"/></svg>';
   function dateLine(s) { return s.eventDate || 'February 2027'; }
   function heroFoot(s) {
-    return (s.venue ? s.venue.split(',')[0] : 'Nashville, TN') + ' • ' + (s.eventDate ? s.eventDate.replace(/^[A-Za-z]+day,\s*/, '') : 'February 2027');
+    return [s.venue ? s.venue.split(',')[0] : 'Nashville, TN', s.eventDate ? s.eventDate.replace(/^[A-Za-z]+day,\s*/, '') : 'February 2027'];
   }
   /* A price of 0 means shirts are included at no charge. */
   function shirtFree(s) { return String(s.shirtPrice).trim() !== '' && Core.money(s.shirtPrice) === 0; }
@@ -1767,7 +1775,7 @@ var Core = (function () {
     var s = S.settings;
     app.innerHTML = '<a class="skip" href="#main" data-act="skip">Skip to content</a>' + previewStrip() + topbar() +
       '<main id="main" tabindex="-1"><div class="hero hero-app on-dark"><div class="wrap">' +
-        '<div class="arch">' + STAR + '<div class="arch-31" aria-hidden="true">31</div><h1 class="arch-title">Mariah’s<br>Birthday 5K</h1><p class="arch-foot">' + esc(heroFoot(S.settings)) + '</p></div>' +
+        '<div class="arch">' + STAR + '<div class="arch-31" aria-hidden="true">31</div><h1 class="arch-title">Mariah’s<br>Birthday 5K</h1><p class="arch-foot"><span>' + esc(heroFoot(S.settings)[0]) + '</span><i aria-hidden="true"> • </i><span>' + esc(heroFoot(S.settings)[1]) + '</span></p></div>' +
         '<p class="hero-tag">3.1 miles. One celebration.</p>' + heroCTA() + mineCard() +
       '</div></div>' +
       '<section class="sec explore" id="details"><div class="wrap wrap-tiles"><h2 class="sr" tabindex="-1">Event information</h2><ul class="tiles">' +
