@@ -987,6 +987,13 @@ svg.art { display: block; width: 100%; height: auto; background: #EFE9DC; }
 .arch-title, .hero-app .arch-title { font-size: clamp(31px, 8.8vw, 46px) !important; line-height: 1.06; }
 .hero-tag, .hero-app .hero-tag { text-wrap: balance; }
 
+/* ---------- the logo (December 11, 2026): white and gold wordmark, used on dark panels only ---------- */
+.arch-logo { display: block; width: min(70%, 256px); height: auto; margin: 0 auto 4px; }
+.brand-logo { display: block; height: 64px; width: auto; }
+.topbar-in.logo { min-height: 78px; }
+.sheet-logo { display: block; height: 116px; width: auto; margin: 0 auto; }
+.sheet-top.logo { padding: 14px 30px 12px; }
+
 
 /* =====================================================================
    NEW LOOK (preview build only: html.v2). Dark, sporty, one accent.
@@ -1159,7 +1166,7 @@ html.v2 .trailcard .go { display: inline-flex; align-items: center; gap: 6px; co
 html.v2 .trailcard .go svg { width: 16px; height: 16px; }
 
 /* ---------- training: view switch, plan ---------- */
-html.v2 .seg { position: sticky; top: 64px; z-index: 20; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 14px 0 16px; border-radius: 999px; background: rgba(31, 31, 34, .96); border: 1px solid var(--line-soft); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+html.v2 .seg { position: sticky; top: 86px; z-index: 20; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 14px 0 16px; border-radius: 999px; background: rgba(31, 31, 34, .96); border: 1px solid var(--line-soft); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 html.v2 .seg button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: #C9C4BA; font-size: 12.5px; letter-spacing: .06em; }
 html.v2 .seg button[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
 html.v2 .week.now { border-color: var(--acc); box-shadow: none; }
@@ -1851,9 +1858,10 @@ var Core = (function () {
     route: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 3.5 2 3.5H5"/></svg>',
     people: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 0 1 0 6M17.5 14.3c2.100.8 3.500 2.900 3.500 5.700"/></svg>'
   };
-  function topbar() {
-    return '<header class="topbar on-dark"><div class="topbar-in">' +
-      '<a class="brand" href="#home">' + STAR.replace('arch-star', 'brand-star') + '<span>The Thirty-One Run</span></a>' +
+  function topbar(bare) {
+    /* bare: the event screen shows the full logo right below, so its top bar carries only the star. */
+    return '<header class="topbar on-dark"><div class="topbar-in' + (bare ? '' : ' logo') + '">' +
+      '<a class="brand" href="#home">' + (bare ? STAR.replace('arch-star', 'brand-star') + '<span class="sr">The Thirty-One Run</span>' : '<img class="brand-logo" src="img/logo.webp" alt="The Thirty-One Run" width="640" height="604">') + '</a>' +
       (S.mine.length ? '<a class="btn btn-gold btn-small" href="#me">My dashboard</a>' : (canRegister() ? '<a class="btn btn-gold btn-small" href="#register">Register</a>' : '')) + '</div></header>';
   }
   function factbar(s) {
@@ -2078,9 +2086,9 @@ var Core = (function () {
   }
   function renderHome() {
     var s = S.settings;
-    app.innerHTML = '<a class="skip" href="#main" data-act="skip">Skip to content</a>' + previewStrip() + topbar() +
+    app.innerHTML = '<a class="skip" href="#main" data-act="skip">Skip to content</a>' + previewStrip() + topbar(true) +
       '<main id="main" tabindex="-1"><div class="hero hero-app on-dark"><div class="wrap">' +
-        '<div class="arch">' + STAR + '<div class="arch-31" aria-hidden="true">31</div><h1 class="arch-title">Mariah’s<br>Birthday 5K</h1><p class="arch-foot"><span>' + esc(heroFoot(S.settings)[0]) + '</span><i aria-hidden="true"> • </i><span>' + esc(heroFoot(S.settings)[1]) + '</span></p></div>' +
+        '<div class="arch">' + STAR + '<img class="arch-logo" src="img/logo.webp" alt="The Thirty-One Run" width="640" height="604"><h1 class="arch-title">Mariah’s<br>Birthday 5K</h1><p class="arch-foot"><span>' + esc(heroFoot(S.settings)[0]) + '</span><i aria-hidden="true"> • </i><span>' + esc(heroFoot(S.settings)[1]) + '</span></p></div>' +
         '<p class="hero-tag">31 Years. 3.1 Miles. One Celebration.</p>' + (V2 ? heroChips(s) : '') + heroCTA() + mineCard() +
       '</div></div>' +
       '<section class="sec explore" id="details"><div class="wrap wrap-tiles"><h2 class="sr" tabindex="-1">Event information</h2><ul class="tiles">' +
@@ -2240,7 +2248,7 @@ var Core = (function () {
     app.innerHTML = previewStrip() + '<div class="flow" role="main"><div class="wrap">' +
       (S.orgEntry ? '<a class="flow-back" href="#organizer">← Organizer</a>' : '<a class="flow-back" href="#home">← Event page</a>') +
       '<form class="sheet" id="reg" novalidate>' +
-        '<div class="sheet-top"><i>31</i><span>THE THIRTY-ONE RUN</span></div>' +
+        '<div class="sheet-top logo"><img class="sheet-logo" src="img/logo.webp" alt="The Thirty-One Run" width="640" height="604"></div>' +
         '<div class="sheet-name"><b id="bibname" class="' + (name ? '' : 'blank') + '">' + esc(name || 'Your name') + '</b></div>' +
         '<div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="' + list.length + '" aria-valuenow="' + (S.step + 1) + '" aria-label="Registration progress"><i style="width:' + Math.round((S.step + 1) / list.length * 100) + '%"></i></div>' +
         '<div class="sheet-body">' + stagesHTML(list, step) + '<p class="caps step-count">' + (S.orgEntry ? 'Organizer entry · ' : '') + 'Step ' + (S.step + 1) + ' of ' + list.length + '</p>' + stepBody(step) +
@@ -2350,7 +2358,7 @@ var Core = (function () {
   function renderPay() {
     var r = S.last.reg, plan = payPlan(r), late = deadlineNote(plan);
     app.innerHTML = previewStrip() + '<div class="flow" role="main"><div class="wrap">' +
-      '<div class="sheet"><div class="sheet-top"><i>31</i><span>THE THIRTY-ONE RUN</span></div>' +
+      '<div class="sheet"><div class="sheet-top logo"><img class="sheet-logo" src="img/logo.webp" alt="The Thirty-One Run" width="640" height="604"></div>' +
       '<div class="sheet-name"><b>' + esc(r.firstName) + '</b></div>' +
       '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="Registration progress"><i style="width:100%"></i></div>' +
       '<div class="sheet-body">' + stagesHTML(steps().concat(['pay']), 'pay') + '<p class="caps step-count">Last step</p>' +
@@ -2399,7 +2407,7 @@ var Core = (function () {
         : '<p class="callout">No registration uses that email address. Check the spelling, or register from the event page.</p>';
     }
     app.innerHTML = previewStrip() + '<div class="flow" role="main"><div class="wrap"><a class="flow-back" href="#home">← Event page</a>' +
-      '<form class="sheet" id="find" novalidate><div class="sheet-top"><i>31</i><span>THE THIRTY-ONE RUN</span></div><div class="sheet-body">' +
+      '<form class="sheet" id="find" novalidate><div class="sheet-top logo"><img class="sheet-logo" src="img/logo.webp" alt="The Thirty-One Run" width="640" height="604"></div><div class="sheet-body">' +
       '<h1 tabindex="-1">Find my bib</h1><p class="lede">Enter the email address used to register. Everyone registered with it will show.</p>' +
       '<div class="field' + (S.errors.find ? ' bad' : '') + '"><label for="find-email">Email</label><input class="input" id="find-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" value="' + esc(S.findEmail) + '">' + errLine('find') + '</div>' +
       '<div class="nav solo"><button class="btn" type="submit"' + (S.submitting ? ' disabled' : '') + '>' + (S.submitting ? 'Looking…' : 'Find my bib') + '</button></div>' + out +
