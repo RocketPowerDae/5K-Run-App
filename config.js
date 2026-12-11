@@ -11,5 +11,9 @@ window.T31_CONFIG = {
   eventDate: "Saturday, February 6, 2027",
   venue: "Orchard Bend Park, 5605 Pettus Rd, Antioch, TN",
   raceDay: "2027-02-06",
-  mapLink: "https://maps.apple/p/a9ZC9E7pkyxt_8"
+  mapLink: "https://maps.apple/p/a9ZC9E7pkyxt_8",
+  startTime: "8:00 AM",
+  /* warmUpTime has no setting either: it is the warm-up line on the Race morning card. */
+  warmUpTime: "7:45 AM",
+  donationAmount: "31"
 };
