@@ -1922,7 +1922,7 @@ var Core = (function () {
   function canRegister() { return formLive() && (!S.sheetUrl || !S.eventLoaded || S.state === 'open'); }
   function previewStrip() {
     if (S.sheetUrl || !formLive()) return '';
-    if (V2) return '<aside class="strip v2strip" aria-label="Preview notice"><div class="wrap"><span>New-look preview. Sign-ups here stay on this phone.</span></div></aside>';
+    if (V2) return '';   /* Dae asked for the notice to go so she can see the screens as guests would */
     return '<aside class="strip" aria-label="Preview notice"><div class="wrap"><span>Preview mode. Sign-ups stay on this device until a Google Sheet is connected.</span><a href="#organizer">Set up</a></div></aside>';
   }
 
