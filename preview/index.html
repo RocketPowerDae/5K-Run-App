@@ -993,6 +993,9 @@ svg.art { display: block; width: 100%; height: auto; background: #EFE9DC; }
 .topbar-in.logo { min-height: 78px; }
 .sheet-logo { display: block; height: 116px; width: auto; margin: 0 auto; }
 .sheet-top.logo { padding: 14px 30px 12px; }
+/* event title on one line (December 11, 2026) */
+.hero-app .arch { width: 100%; max-width: 430px; }
+.arch-title, .hero-app .arch-title { white-space: nowrap; font-size: min(calc((100vw - 32px) / 12.85), 33px) !important; }
 
 
 /* =====================================================================
@@ -1064,7 +1067,7 @@ html.v2 .tabbed { padding-bottom: 104px; }
 
 /* ---------- event screen ---------- */
 html.v2 .hero, html.v2 .hero.hero-app { background: radial-gradient(110% 60% at 50% -8%, var(--acc-soft), transparent 62%), #0A0A0B !important; border-bottom: 0; color: var(--ink); padding-bottom: 18px !important; }
-html.v2 .arch-title { color: var(--ink); font-size: clamp(27px, 8.4vw, 40px) !important; line-height: 1.02; margin-top: 10px; }
+html.v2 .hero h1.arch-title { color: var(--ink); font-stretch: 108%; white-space: nowrap; font-size: min(calc((100vw - 32px) / 13.8), 31px) !important; line-height: 1.02; margin-top: 10px; }
 html.v2 .arch-foot { border-top: 0; color: var(--acc); font-weight: 700; padding-top: 8px; }
 html.v2 .hero-tag { color: var(--mut); font-family: var(--sans); font-size: 15px; font-weight: 500; }
 html.v2 .chips3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 4px; }
@@ -2088,7 +2091,7 @@ var Core = (function () {
     var s = S.settings;
     app.innerHTML = '<a class="skip" href="#main" data-act="skip">Skip to content</a>' + previewStrip() + topbar(true) +
       '<main id="main" tabindex="-1"><div class="hero hero-app on-dark"><div class="wrap">' +
-        '<div class="arch">' + STAR + '<img class="arch-logo" src="img/logo.webp" alt="The Thirty-One Run" width="640" height="604"><h1 class="arch-title">Mariah’s<br>Birthday 5K</h1><p class="arch-foot"><span>' + esc(heroFoot(S.settings)[0]) + '</span><i aria-hidden="true"> • </i><span>' + esc(heroFoot(S.settings)[1]) + '</span></p></div>' +
+        '<div class="arch">' + STAR + '<img class="arch-logo" src="img/logo.webp" alt="The Thirty-One Run" width="640" height="604"><h1 class="arch-title">Mariah’s Birthday 5K</h1><p class="arch-foot"><span>' + esc(heroFoot(S.settings)[0]) + '</span><i aria-hidden="true"> • </i><span>' + esc(heroFoot(S.settings)[1]) + '</span></p></div>' +
         '<p class="hero-tag">31 Years. 3.1 Miles. One Celebration.</p>' + (V2 ? heroChips(s) : '') + heroCTA() + mineCard() +
       '</div></div>' +
       '<section class="sec explore" id="details"><div class="wrap wrap-tiles"><h2 class="sr" tabindex="-1">Event information</h2><ul class="tiles">' +
