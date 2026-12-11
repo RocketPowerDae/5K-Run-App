@@ -1369,6 +1369,10 @@ var Core = (function () {
       '<circle cx="200" cy="152" r="62" fill="url(#medal-g)"/><circle cx="200" cy="152" r="48" fill="none" stroke="#745626" stroke-opacity=".5" stroke-width="2"/></svg>'
   };
   var CFG = window.T31_CONFIG || {};
+  /* V2 is the new-look preview build. Every V2 branch below leaves the live app untouched. */
+  var V2 = document.documentElement.classList.contains('v2');
+  /* The preview shares a web address with the live app, so it keeps its saved data under its own name. */
+  var KEY = V2 && CFG.preview ? 't31p.' : 't31.';
   /* Event facts built into this copy fill in until the organizer saves her own in Settings. */
   function settingsFrom(stored) {
     var out = Core.mergeSettings(stored);
@@ -1378,6 +1382,8 @@ var Core = (function () {
     /* Same idea for the start time and the suggested donation: the built-in value stands in for the script's stock one. */
     if (CFG.startTime && (!out.startTime || out.startTime === Core.DEFAULTS.startTime)) out.startTime = String(CFG.startTime);
     if (Core.money(CFG.donationAmount) > 0 && out.donationAmount === Core.DEFAULTS.donationAmount) out.donationAmount = String(Core.money(CFG.donationAmount));
+    /* The preview build has no sheet, so it carries the live settings itself. */
+    if (CFG.demo) Object.keys(CFG.demo).forEach(function (k) { if (out[k] === Core.DEFAULTS[k] || !out[k]) out[k] = String(CFG.demo[k]); });
     return out;
   }
   function mapLink() { return /^https:\/\/[^\s"'<>]+$/.test(CFG.mapLink || '') ? CFG.mapLink : ''; }
@@ -1393,12 +1399,13 @@ var Core = (function () {
   var mem = {};
   var store = {
     get: function (k, fallback) {
-      try { var v = localStorage.getItem('t31.' + k); if (v != null) return JSON.parse(v); } catch (e) { /* storage unavailable */ }
+      try { var v = localStorage.getItem(KEY + k); if (v != null) return JSON.parse(v); } catch (e) { /* storage unavailable */ }
       return k in mem ? mem[k] : fallback;
     },
-    set: function (k, v) { mem[k] = v; try { localStorage.setItem('t31.' + k, JSON.stringify(v)); } catch (e) { /* keep in memory */ } },
-    del: function (k) { delete mem[k]; try { localStorage.removeItem('t31.' + k); } catch (e) { /* nothing to remove */ } }
+    set: function (k, v) { mem[k] = v; try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* keep in memory */ } },
+    del: function (k) { delete mem[k]; try { localStorage.removeItem(KEY + k); } catch (e) { /* nothing to remove */ } }
   };
+  if (V2) document.documentElement.setAttribute('data-accent', store.get('accent', 'gold'));
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function longDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
@@ -1559,6 +1566,13 @@ var Core = (function () {
   function canRegister() { return formLive() && (!S.sheetUrl || !S.eventLoaded || S.state === 'open'); }
   function previewStrip() {
     if (S.sheetUrl || !formLive()) return '';
+    if (V2) {
+      var now = store.get('accent', 'gold');
+      return '<aside class="strip v2strip" aria-label="Preview notice"><div class="wrap"><span>New-look preview. Sign-ups here stay on this phone.</span>' +
+        '<span class="swatches" role="group" aria-label="Accent colour">' + [['gold', 'Gold'], ['lime', 'Lime'], ['blue', 'Blue']].map(function (a) {
+          return '<button type="button" class="sw sw-' + a[0] + '" data-act="accent" data-a="' + a[0] + '" aria-pressed="' + (now === a[0]) + '"><i aria-hidden="true"></i>' + a[1] + '</button>';
+        }).join('') + '</span></div></aside>';
+    }
     return '<aside class="strip" aria-label="Preview notice"><div class="wrap"><span>Preview mode. Sign-ups stay on this device until a Google Sheet is connected.</span><a href="#organizer">Set up</a></div></aside>';
   }
 
@@ -1820,12 +1834,19 @@ var Core = (function () {
     dlg.innerHTML = '<div class="dlg-head"><h2>' + esc(card[2]) + '</h2><button class="dlg-x" data-act="close-dlg" aria-label="Close">×</button></div><div class="dlg-body info">' + infoBody(key) + '</div>';
     openDlg();
   }
+  function heroChips(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.raceDay || ''), d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+    var mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    function chip(big, small) { return '<li><b>' + big + '</b><span>' + small + '</span></li>'; }
+    return '<ul class="chips3" aria-label="At a glance">' + chip(d ? mon[d.getMonth()] + ' ' + d.getDate() : 'Feb 2027', d ? day[d.getDay()] : 'Date to come') +
+      chip(esc(s.startTime || '8:00 AM'), 'Race start') + chip('3.1 mi', 'Run · Jog · Walk') + '</ul>';
+  }
   function renderHome() {
     var s = S.settings;
     app.innerHTML = '<a class="skip" href="#main" data-act="skip">Skip to content</a>' + previewStrip() + topbar() +
       '<main id="main" tabindex="-1"><div class="hero hero-app on-dark"><div class="wrap">' +
         '<div class="arch">' + STAR + '<div class="arch-31" aria-hidden="true">31</div><h1 class="arch-title">Mariah’s<br>Birthday 5K</h1><p class="arch-foot"><span>' + esc(heroFoot(S.settings)[0]) + '</span><i aria-hidden="true"> • </i><span>' + esc(heroFoot(S.settings)[1]) + '</span></p></div>' +
-        '<p class="hero-tag">31 Years. 3.1 Miles. One Celebration.</p>' + heroCTA() + mineCard() +
+        '<p class="hero-tag">31 Years. 3.1 Miles. One Celebration.</p>' + (V2 ? heroChips(s) : '') + heroCTA() + mineCard() +
       '</div></div>' +
       '<section class="sec explore" id="details"><div class="wrap wrap-tiles"><h2 class="sr" tabindex="-1">Event information</h2><ul class="tiles">' +
         infoCards().map(function (c) {
@@ -2171,8 +2192,8 @@ var Core = (function () {
   }
   var sessionMem = {};
   var session = {
-    get: function (k) { try { var v = sessionStorage.getItem('t31.' + k); if (v != null) return v; } catch (e) { /* not available */ } return sessionMem[k] || ''; },
-    set: function (k, v) { sessionMem[k] = v; try { sessionStorage.setItem('t31.' + k, v); } catch (e) { /* kept in memory */ } }
+    get: function (k) { try { var v = sessionStorage.getItem(KEY + k); if (v != null) return v; } catch (e) { /* not available */ } return sessionMem[k] || ''; },
+    set: function (k, v) { sessionMem[k] = v; try { sessionStorage.setItem(KEY + k, v); } catch (e) { /* kept in memory */ } }
   };
   /* The sheet passcode is kept only while the app stays open. Earlier versions remembered it on the device; drop that copy. */
   S.key = session.get('key'); store.del('key');
@@ -2762,9 +2783,138 @@ var Core = (function () {
     return '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + label + '"><i style="width:' + pct + '%"></i></div>';
   }
 
+
+  /* ---------------- new look: dashboard, heart trail ---------------- */
+  var HEART = '<svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.5a4.400 4.400 0 0 1 7.600 2.700c0 5.700-7.600 10.400-7.600 10.400z"/></svg>';
+  var FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.5h11.500l-2.300 3.500 2.300 3.500H6"/></svg>';
+  var MEDAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l4 6 4-6"/><circle cx="12" cy="15" r="5.500"/><path d="M12 12.700l.800 1.600 1.700.200-1.300 1.200.300 1.700-1.500-.800-1.500.800.300-1.700-1.300-1.200 1.700-.200z"/></svg>';
+  function trailNodes(s, t) {
+    var out = [], w, x, ss;
+    for (w = 1; w <= 8; w++) for (x = 1; x <= 3; x++) {
+      if (w === 8 && x === 3) continue;
+      ss = sessionOf(t.level, w, x);
+      out.push({ k: ss.key, w: w, x: x, s: ss, date: sessionDate(s, w, x), done: !!t.done[ss.key] });
+    }
+    return out;
+  }
+  function ring(pct, label) {
+    var c = 2 * Math.PI * 50;
+    return '<div class="ringwrap"><svg class="ring" viewBox="0 0 120 120" role="img" aria-label="' + label + ': ' + pct + '%"><circle class="ring-bg" cx="60" cy="60" r="50"/>' +
+      '<circle class="ring-fg" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - pct / 100)).toFixed(1) + '"/></svg>' +
+      '<div class="ring-in" aria-hidden="true"><b>' + pct + '<small>%</small></b><span>done</span></div></div>';
+  }
+  function trainSeg(on) {
+    return '<div class="seg" role="group" aria-label="Training view">' + [['trail', 'Trail'], ['plan', 'Plan']].map(function (v) {
+      return '<button type="button" data-act="train-view" data-v="' + v[0] + '" aria-pressed="' + (on === v[0]) + '">' + v[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function renderMeV2(reg) {
+    var s = S.settings, t = loadT(reg), n = countDone(t), pct = Math.round(n / Core.TRAINING_TOTAL * 100), cw = currentWeek(s), nx = nextWorkout(t, s), next;
+    var ms = milestones(t), earned = ms.filter(function (m) { return m[1]; }).length, nodes = trailNodes(s, t);
+    pullT(reg);
+    if (nx) {
+      next = '<section class="card next-up hot" aria-label="Next workout"><p class="caps eyebrow">' + (cw === 0 ? 'Training starts ' + esc(dayLabel(trainStart(s))) : 'Next up · Week ' + nx.w) + '</p>' +
+        '<h2>' + esc(nx.s.title) + '</h2><p>' + esc(nx.s.amount) + (sessionDate(s, nx.w, nx.n) ? ' · ' + esc(dayLabel(sessionDate(s, nx.w, nx.n))) : '') + ' · ' + esc(LEVEL_INFO[t.level].name) + ' plan</p>' +
+        '<div class="rowbtns"><button type="button" class="btn" data-act="tick" data-k="' + nx.s.key + '">Mark complete</button><a class="btn btn-line" href="#training" data-act="see-wk" data-k="' + nx.s.key + '">See workout</a></div></section>';
+    } else {
+      next = '<section class="card next-up hot" aria-label="Next workout"><p class="caps eyebrow">Training</p><h2>' + (cw === 9 ? 'The plan is complete' : 'Every workout is done') + '</h2><p>' + (cw === 9 ? 'Thanks for getting ready with us.' : 'All that’s left is race day.') + '</p></section>';
+    }
+    var wk = Math.min(8, Math.max(1, cw)), wkNodes = nodes.filter(function (x) { return x.w === wk; });
+    function tile(href, icon, title, sub, ext) {
+      return '<li><a class="tile" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + ICONS[icon] + '<b>' + title + '</b><span>' + sub + '</span></a></li>';
+    }
+    app.innerHTML = previewStrip() + topbar() + '<main class="pp home2" id="main"><div class="wrap">' + whoSwitch() +
+      '<header class="hello"><div><p class="hello-hi">Hello</p><h1 tabindex="-1">' + esc(reg.firstName) + '</h1></div>' +
+        '<a class="bibchip" href="#bib"><span>Bib</span><b>' + esc(bibNo(reg.bib)) + '</b></a></header>' +
+      '<p class="hello-q">' + (cw === 0 ? 'Training starts ' + esc(dayLabel(trainStart(s))) + '.' : cw === 9 ? 'You’re ready for race day.' : 'Ready for today’s run?') + '</p>' +
+      (s.announcement ? '<section class="card note" aria-label="Announcement"><p class="caps eyebrow">From the organizer</p><p>' + esc(s.announcement) + '</p></section>' : '') +
+      next +
+      '<section class="card ringcard" aria-label="Training progress">' + ring(pct, 'Training completed') +
+        '<ul class="ministats"><li><b>' + n + '</b><span>of ' + Core.TRAINING_TOTAL + ' workouts</span></li><li><b>' + wk + '</b><span>week of 8</span></li><li><b>' + earned + '</b><span>of ' + ms.length + ' rewards</span></li></ul></section>' +
+      countdownCard(s) +
+      '<a class="card trailcard" href="#training" data-act="see-trail"><span class="caps eyebrow">Your trail · Week ' + wk + '</span>' +
+        '<span class="mini-hearts" aria-hidden="true">' + wkNodes.map(function (x) { return '<i class="' + (x.done ? 'on' : '') + '">' + HEART + '</i>'; }).join('') + '<i class="flagdot">' + FLAG + '</i></span>' +
+        '<b>' + wkNodes.filter(function (x) { return x.done; }).length + ' of ' + wkNodes.length + ' hearts this week</b><span class="go">Open the trail' + ARROW + '</span></a>' +
+      payPanel(reg) +
+      '<ul class="tiles">' + tile('#training', 'plan', 'Training', 'Trail and 8-week plan') + tile('#bib', 'bib', 'My bib', 'Bib ' + esc(bibNo(reg.bib))) + tile('#home', 'date', 'Event info', 'Details, race morning, FAQ') +
+        (s.chatLink ? tile(esc(s.chatLink), 'chat', 'Group chat', 'Talk with everyone running', true) : '') + '</ul>' +
+      '</div></main>' + tabbar('me');
+  }
+  var TW = 340, TSTEP = 72, TTOP = 222, TBOT = 116;
+  var REWARD_HINT = ['Any workout', 'All of week 1', '12 workouts', 'Log 1 mile', 'Log 2 miles', 'Log 3.1 miles', 'Both race-week runs'];
+  function trailXY(i, H) { return [Math.round(170 + 96 * Math.sin(i * 0.7 + 0.9)), H - TBOT - i * TSTEP]; }
+  function trailPath(pts, upto) {
+    var d = 'M' + pts[0][0] + ' ' + pts[0][1], i, p0, p1, p2, p3;
+    for (i = 0; i < Math.min(upto, pts.length - 1); i++) {
+      p0 = pts[Math.max(0, i - 1)]; p1 = pts[i]; p2 = pts[i + 1]; p3 = pts[Math.min(pts.length - 1, i + 2)];
+      d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0] + ' ' + p2[1];
+    }
+    return d;
+  }
+  var REWARD_AT = { 0: 0, 2: 1, 11: 2, 6: 3, 12: 4, 18: 5, 22: 6 };
+  function renderTrail(reg) {
+    var s = S.settings, t = loadT(reg), nodes = trailNodes(s, t), n = countDone(t), ms = milestones(t), cw = currentWeek(s), today = todayISO();
+    pullT(reg);
+    var H = TTOP + (nodes.length - 1) * TSTEP + TBOT, pts = [[170, H - 50]], i, pos = 0, html = '';
+    for (i = 0; i < nodes.length; i++) pts.push(trailXY(i, H));
+    pts.push([170, 150]);
+    while (pos < nodes.length && nodes[pos].done) pos++;
+    function pct(v, of) { return (v / of * 100).toFixed(2) + '%'; }
+    function side(x, body, cls) {
+      /* labels sit on whichever side of the heart has more room */
+      return '<span class="tl ' + cls + (x < 170 ? ' r' : ' l') + '" style="top:' + '{Y}' + ';' + (x < 170 ? 'left:calc(' + pct(x, TW) + ' + 32px)' : 'right:calc(' + pct(TW - x, TW) + ' + 32px)') + '">' + body + '</span>';
+    }
+    nodes.forEach(function (nd, i) {
+      var p = pts[i + 1], x = p[0], y = p[1] + 'px', state = nd.done ? 'on' : (i === pos ? 'now' : 'todo');
+      html += '<li><button type="button" class="tn ' + state + (S.just === nd.k ? ' just' : '') + '" id="t-' + nd.k + '" data-act="trail-open" data-k="' + nd.k + '" style="left:' + pct(x, TW) + ';top:' + y + '" aria-label="Week ' + nd.w + ', session ' + nd.x + ': ' + esc(nd.s.title) + (nd.date ? ', ' + esc(dayLabel(nd.date)) : '') + '. ' + (nd.done ? 'Completed' : i === pos ? 'Next up' : 'Not done yet') + '">' + HEART + '</button>';
+      var wkAt = nd.w < 8 ? 3 * (nd.w - 1) + 1 : 21;
+      if (i === wkAt) {
+        var got = nodes.filter(function (z) { return z.w === nd.w && z.done; }).length, tot = nd.w === 8 ? 2 : 3;
+        html += side(x, '<small>Week ' + nd.w + (nd.w === cw ? ' · now' : '') + '</small><b>' + WEEKS[nd.w - 1][0] + '</b><small>' + got + ' of ' + tot + ' done</small>', 'wk' + (nd.w === cw ? ' cur' : '')).replace('{Y}', y);
+      } else if (i in REWARD_AT) {
+        var m = ms[REWARD_AT[i]];
+        html += side(x, MEDAL + '<span><b>' + m[0].replace(' Complete', '') + '</b><small>' + (m[1] ? 'Earned' : REWARD_HINT[REWARD_AT[i]]) + '</small></span>', 'rw' + (m[1] ? ' on' : '')).replace('{Y}', y);
+      }
+      html += '</li>';
+    });
+    var nx = nodes[pos], days = countParts(s), bar;
+    if (nx) {
+      bar = '<div class="trail-cta"><div><small>' + (nx.date === today ? 'Today' : 'Next heart') + ' · Week ' + nx.w + '</small><b>' + esc(nx.s.title) + '</b></div><button type="button" class="btn btn-gold" data-act="tick" data-k="' + nx.k + '">Mark complete</button></div>';
+    } else {
+      bar = '<div class="trail-cta"><div><small>All ' + nodes.length + ' hearts earned</small><b>See you at the start line.</b></div></div>';
+    }
+    app.innerHTML = previewStrip() + topbar() + '<main class="pp trailpage" id="main"><div class="wrap">' + whoSwitch() +
+      '<p class="caps eyebrow">' + (cw === 0 ? 'Starts ' + esc(dayLabel(trainStart(s))) : cw === 9 ? 'Plan complete' : 'Week ' + cw + ' of 8') + '</p><h1 tabindex="-1">Your trail</h1>' +
+      '<p class="lede-in">Every workout is a heart. Fill them on the way up to race day.</p>' + trainSeg('trail') +
+      '<div class="trail" style="height:' + H + 'px">' +
+        '<svg viewBox="0 0 ' + TW + ' ' + H + '" aria-hidden="true" preserveAspectRatio="none"><path class="tp-all" d="' + trailPath(pts, pts.length) + '"/><path class="tp-done" d="' + trailPath(pts, pos) + '"/></svg>' +
+        '<div class="tfinish" style="top:150px"><i>' + FLAG + '</i></div>' +
+        '<div class="tfinish-card"><small>Finish line</small><b>Race day</b><span>' + (s.raceDay ? esc(dayLabel(s.raceDay)) + ' · ' : '') + esc(s.startTime) + ' · 3.1 miles</span>' + (days && !days.over ? '<em>' + days.d + ' days to go</em>' : '') + '</div>' +
+        '<ol class="tnodes">' + html + '</ol>' +
+        '<div class="tstart" style="top:' + (H - 50) + 'px"><i></i><span><b>Start</b>' + (trainStart(s) ? esc(dayLabel(trainStart(s))) : '') + '</span></div>' +
+      '</div>' + bar +
+      '</div></main>' + tabbar('training');
+    var how = S.trailScroll; S.trailScroll = ''; S.just = '';
+    if (how) {
+      var cur = app.querySelector('.tn.now') || app.querySelector('.tfinish-card');
+      if (cur && cur.scrollIntoView) setTimeout(function () { try { cur.scrollIntoView({ block: 'center', behavior: how === 'smooth' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); } catch (e) { cur.scrollIntoView(); } }, 60);
+    }
+  }
+  function sessDialog(k) {
+    var reg = me(); if (!reg || !/^w[1-8]s[1-3]$/.test(k)) return;
+    var s = S.settings, t = loadT(reg), w = +k.charAt(1), x = +k.charAt(3), ss = sessionOf(t.level, w, x), date = sessionDate(s, w, x), rec = t.done[k];
+    dlg.innerHTML = '<div class="dlg-head"><h2>Week ' + w + ' · Session ' + x + '</h2><button class="dlg-x" data-act="close-dlg" aria-label="Close">×</button></div>' +
+      '<div class="dlg-body sessdlg"><p class="caps eyebrow">' + WEEKS[w - 1][0] + (date ? ' · ' + esc(dayLabel(date)) : '') + '</p><h3>' + esc(ss.title) + '</h3><p class="sess-amt">' + esc(ss.amount) + (rec ? ' · Completed' + (rec.at ? ' ' + esc(dayLabel(rec.at)) : '') : '') + '</p>' +
+      '<dl class="sess-dl"><div><dt class="caps">Warm-up</dt><dd>' + esc(ss.warm) + '</dd></div><div><dt class="caps">Workout</dt><dd>' + esc(ss.main) + '</dd></div><div><dt class="caps">Cooldown</dt><dd>' + esc(ss.cool) + '</dd></div><div><dt class="caps">Effort</dt><dd>' + esc(ss.effort) + '</dd></div></dl>' +
+      '<div class="rowbtns"><button type="button" class="btn ' + (rec ? 'btn-line' : 'btn-gold') + '" data-act="tick-dlg" data-k="' + k + '">' + (rec ? 'Undo completion' : 'Mark complete') + '</button>' +
+      '<a class="btn btn-line" href="#training" data-act="plan-open" data-k="' + k + '">Notes and times</a></div></div>';
+    openDlg();
+  }
+
   function renderMe() {
     var reg = me(); if (!reg) return renderNoReg('Your dashboard');
     refreshMine();
+    if (V2) return renderMeV2(reg);
     var s = S.settings, t = loadT(reg), n = countDone(t), pct = Math.round(n / Core.TRAINING_TOTAL * 100), cw = currentWeek(s), nx = nextWorkout(t, s), next;
     pullT(reg);
     if (nx) {
@@ -2792,6 +2942,7 @@ var Core = (function () {
 
   function renderTraining() {
     var reg = me(); if (!reg) return renderNoReg('Your training plan');
+    if (V2 && S.trainView !== 'plan') return renderTrail(reg);
     var s = S.settings, t = loadT(reg), n = countDone(t), pct = Math.round(n / Core.TRAINING_TOTAL * 100), cw = currentWeek(s), today = todayISO(), w, k, html = '';
     pullT(reg);
     var openDefault = Math.min(8, Math.max(1, cw));
@@ -2829,7 +2980,7 @@ var Core = (function () {
     var ms = milestones(t);
     app.innerHTML = previewStrip() + topbar() + '<main class="pp" id="main"><div class="wrap">' + whoSwitch() +
       '<p class="caps eyebrow">' + (cw === 0 ? 'Starts ' + esc(dayLabel(trainStart(s))) : cw === 9 ? 'Plan complete' : 'Week ' + cw + ' of 8') + '</p><h1 tabindex="-1">Your 8-week plan</h1>' +
-      '<p class="lede-in">Three sessions a week with rest days between. Go by feel. It’s all optional.</p>' +
+      '<p class="lede-in">Three sessions a week with rest days between. Go by feel. It’s all optional.</p>' + (V2 ? trainSeg('plan') : '') +
       '<fieldset class="levels-wrap"><legend class="caps">Training level</legend><div class="choices levels">' + Core.LEVELS.map(function (lv) {
         return '<label class="choice"><input type="radio" name="level" value="' + lv + '"' + (t.level === lv ? ' checked' : '') + '><span><b>' + LEVEL_INFO[lv].name + '</b><small>' + LEVEL_INFO[lv].blurb + '</small></span></label>';
       }).join('') + '</div><p class="hint">Switch any time.</p></fieldset>' +
@@ -2886,8 +3037,9 @@ var Core = (function () {
     }
     if (S.view === 'find') { S.errors = {}; }
     if (S.view === 'organizer') enterOrg();
+    if (V2 && S.view === 'training' && S.trainView !== 'plan') S.trailScroll = 'auto';
     render();
-    window.scrollTo(0, 0);
+    if (!S.trailScroll && !(V2 && S.view === 'training' && S.trainView !== 'plan')) window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
 
@@ -3030,9 +3182,15 @@ var Core = (function () {
     var act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
     if (act === 'info') return openInfo(t.getAttribute('data-key'));
     if (act === 'close-dlg-go') { closeDlg(); return; }
-    if (act === 'tick') return tick(t.getAttribute('data-k'));
+    if (act === 'tick') { S.trailScroll = 'smooth'; return tick(t.getAttribute('data-k')); }
+    if (act === 'tick-dlg') { closeDlg(); S.trailScroll = 'smooth'; return tick(t.getAttribute('data-k')); }
+    if (act === 'trail-open') return sessDialog(t.getAttribute('data-k'));
+    if (act === 'train-view') { S.trainView = t.getAttribute('data-v'); S.trailScroll = 'auto'; render(); if (S.trainView === 'plan') window.scrollTo(0, 0); return; }
+    if (act === 'see-trail') { S.trainView = 'trail'; return; }
+    if (act === 'plan-open') { var pk = t.getAttribute('data-k'); closeDlg(); S.trainView = 'plan'; S.openSess = pk; S.openWeeks[pk.charAt(1)] = true; render(); var tgt = document.getElementById('s-' + pk); if (tgt) tgt.scrollIntoView({ block: 'center' }); e.preventDefault(); return; }
+    if (act === 'accent') { var ac = t.getAttribute('data-a'); store.set('accent', ac); document.documentElement.setAttribute('data-accent', ac); return render(); }
     if (act === 'wk-open') { var ok = t.getAttribute('data-k'); S.openSess = S.openSess === ok ? '' : ok; S.cheer = 0; render(); var back = app.querySelector('[data-act="wk-open"][data-k="' + ok + '"]'); if (back) back.focus(); return; }
-    if (act === 'see-wk') { var sk = t.getAttribute('data-k'); S.openSess = sk; S.openWeeks[sk.charAt(1)] = true; return; }
+    if (act === 'see-wk') { var sk = t.getAttribute('data-k'); S.openSess = sk; S.openWeeks[sk.charAt(1)] = true; S.trainView = 'plan'; return; }
     if (act === 'gift-chip') {
       var box = document.getElementById('f-donationOther'); S.form.donationOther = t.getAttribute('data-n');
       if (box) { box.value = S.form.donationOther; box.removeAttribute('aria-invalid'); }
