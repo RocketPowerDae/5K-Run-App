@@ -1418,7 +1418,6 @@ var Core = (function () {
     set: function (k, v) { mem[k] = v; try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* keep in memory */ } },
     del: function (k) { delete mem[k]; try { localStorage.removeItem(KEY + k); } catch (e) { /* nothing to remove */ } }
   };
-  if (V2) document.documentElement.setAttribute('data-accent', store.get('accent', 'gold'));
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function longDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
@@ -1579,13 +1578,7 @@ var Core = (function () {
   function canRegister() { return formLive() && (!S.sheetUrl || !S.eventLoaded || S.state === 'open'); }
   function previewStrip() {
     if (S.sheetUrl || !formLive()) return '';
-    if (V2) {
-      var now = store.get('accent', 'gold');
-      return '<aside class="strip v2strip" aria-label="Preview notice"><div class="wrap"><span>New-look preview. Sign-ups here stay on this phone.</span>' +
-        '<span class="swatches" role="group" aria-label="Accent colour">' + [['gold', 'Gold'], ['lime', 'Lime'], ['blue', 'Blue']].map(function (a) {
-          return '<button type="button" class="sw sw-' + a[0] + '" data-act="accent" data-a="' + a[0] + '" aria-pressed="' + (now === a[0]) + '"><i aria-hidden="true"></i>' + a[1] + '</button>';
-        }).join('') + '</span></div></aside>';
-    }
+    if (V2) return '<aside class="strip v2strip" aria-label="Preview notice"><div class="wrap"><span>New-look preview. Sign-ups here stay on this phone.</span></div></aside>';
     return '<aside class="strip" aria-label="Preview notice"><div class="wrap"><span>Preview mode. Sign-ups stay on this device until a Google Sheet is connected.</span><a href="#organizer">Set up</a></div></aside>';
   }
 
@@ -1631,7 +1624,7 @@ var Core = (function () {
   };
   function topbar(bare) {
     /* bare: the event screen shows the full logo right below, so its top bar carries only the star. */
-    return '<header class="topbar on-dark"><div class="topbar-in' + (bare ? '' : ' logo') + '">' +
+    return '<header class="topbar on-dark' + (bare ? ' bare' : '') + '"><div class="topbar-in' + (bare ? '' : ' logo') + '">' +
       '<a class="brand" href="#home">' + (bare ? STAR.replace('arch-star', 'brand-star') + '<span class="sr">The Thirty-One Run</span>' : '<img class="brand-logo" src="img/logo.webp" alt="The Thirty-One Run" width="640" height="604">') + '</a>' +
       (S.mine.length ? '<a class="btn btn-gold btn-small" href="#me">My dashboard</a>' : (canRegister() ? '<a class="btn btn-gold btn-small" href="#register">Register</a>' : '')) + '</div></header>';
   }
@@ -2826,7 +2819,7 @@ var Core = (function () {
   }
   function renderMeV2(reg) {
     var s = S.settings, t = loadT(reg), n = countDone(t), pct = Math.round(n / Core.TRAINING_TOTAL * 100), cw = currentWeek(s), nx = nextWorkout(t, s), next;
-    var ms = milestones(t), earned = ms.filter(function (m) { return m[1]; }).length, nodes = trailNodes(s, t);
+    var ms = milestones(t), earned = ms.filter(function (m) { return m[1]; }).length, nodes = trailNodes(s, t), days = countParts(s);
     pullT(reg);
     if (nx) {
       next = '<section class="card next-up hot" aria-label="Next workout"><p class="caps eyebrow">' + (cw === 0 ? 'Training starts ' + esc(dayLabel(trainStart(s))) : 'Next up · Week ' + nx.w) + '</p>' +
@@ -2836,85 +2829,87 @@ var Core = (function () {
       next = '<section class="card next-up hot" aria-label="Next workout"><p class="caps eyebrow">Training</p><h2>' + (cw === 9 ? 'The plan is complete' : 'Every workout is done') + '</h2><p>' + (cw === 9 ? 'Thanks for getting ready with us.' : 'All that’s left is race day.') + '</p></section>';
     }
     var wk = Math.min(8, Math.max(1, cw)), wkNodes = nodes.filter(function (x) { return x.w === wk; });
-    function tile(href, icon, title, sub, ext) {
-      return '<li><a class="tile" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + ICONS[icon] + '<b>' + title + '</b><span>' + sub + '</span></a></li>';
-    }
+    var race = !days ? '' : days.over ? '<li><b>' + (days.today ? 'Today' : 'Done') + '</b><span>race day</span></li>' : '<li><b>' + days.d + '</b><span>days to race</span></li>';
     app.innerHTML = previewStrip() + topbar() + '<main class="pp home2" id="main"><div class="wrap">' + whoSwitch() +
       '<header class="hello"><div><p class="hello-hi">Hello</p><h1 tabindex="-1">' + esc(reg.firstName) + '</h1></div>' +
         '<a class="bibchip" href="#bib"><span>Bib</span><b>' + esc(bibNo(reg.bib)) + '</b></a></header>' +
-      '<p class="hello-q">' + (cw === 0 ? 'Training starts ' + esc(dayLabel(trainStart(s))) + '.' : cw === 9 ? 'You’re ready for race day.' : 'Ready for today’s run?') + '</p>' +
       (s.announcement ? '<section class="card note" aria-label="Announcement"><p class="caps eyebrow">From the organizer</p><p>' + esc(s.announcement) + '</p></section>' : '') +
       next +
-      '<section class="card ringcard" aria-label="Training progress">' + ring(pct, 'Training completed') +
-        '<ul class="ministats"><li><b>' + n + '</b><span>of ' + Core.TRAINING_TOTAL + ' workouts</span></li><li><b>' + wk + '</b><span>week of 8</span></li><li><b>' + earned + '</b><span>of ' + ms.length + ' rewards</span></li></ul></section>' +
-      countdownCard(s) +
-      '<a class="card trailcard" href="#training" data-act="see-trail"><span class="caps eyebrow">Your trail · Week ' + wk + '</span>' +
-        '<span class="mini-hearts" aria-hidden="true">' + wkNodes.map(function (x) { return '<i class="' + (x.done ? 'on' : '') + '">' + HEART + '</i>'; }).join('') + '<i class="flagdot">' + FLAG + '</i></span>' +
-        '<b>' + wkNodes.filter(function (x) { return x.done; }).length + ' of ' + wkNodes.length + ' hearts this week</b><span class="go">Open the trail' + ARROW + '</span></a>' +
+      '<ul class="statrow" aria-label="Progress"><li class="st-ring">' + ring(pct, 'Training completed') + '<span>' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts</span></li>' + race +
+        '<li><b>' + earned + '<small>/' + ms.length + '</small></b><span>rewards</span></li></ul>' +
+      '<a class="card trailcard" href="#training" data-act="see-trail"><span class="tc-text"><span class="caps eyebrow">Your trail · Week ' + wk + '</span>' +
+        '<b>' + wkNodes.filter(function (x) { return x.done; }).length + ' of ' + wkNodes.length + ' hearts this week</b></span>' +
+        '<span class="mini-hearts" aria-hidden="true">' + wkNodes.map(function (x) { return '<i class="' + (x.done ? 'on' : '') + '">' + HEART + '</i>'; }).join('') + '</span>' + ARROW + '</a>' +
       payPanel(reg) +
-      '<ul class="tiles">' + tile('#training', 'plan', 'Training', 'Trail and 8-week plan') + tile('#bib', 'bib', 'My bib', 'Bib ' + esc(bibNo(reg.bib))) + tile('#home', 'date', 'Event info', 'Details, race morning, FAQ') +
-        (s.chatLink ? tile(esc(s.chatLink), 'chat', 'Group chat', 'Talk with everyone running', true) : '') + '</ul>' +
+      (s.chatLink ? '<p class="chatrow"><a class="link" href="' + esc(s.chatLink) + '" target="_blank" rel="noopener">Open the group chat</a></p>' : '') +
       '</div></main>' + tabbar('me');
   }
-  var TW = 340, TSTEP = 72, TTOP = 222, TBOT = 116;
+  var TW = 340, TGAP = 48, TTOP = 30, TBOT = 34, TXS = [78, 170, 262];
   var REWARD_HINT = ['Any workout', 'All of week 1', '12 workouts', 'Log 1 mile', 'Log 2 miles', 'Log 3.1 miles', 'Both race-week runs'];
-  function trailXY(i, H) { return [Math.round(170 + 96 * Math.sin(i * 0.7 + 0.9)), H - TBOT - i * TSTEP]; }
+  var REWARD_AT = { 0: 0, 2: 1, 11: 2, 22: 6 };
+  function trailPoint(w, x, H) {
+    /* Each week is one row; rows alternate direction, so the path climbs in switchbacks. */
+    var r = w - 1, xs = r % 2 ? TXS.slice().reverse() : TXS;
+    return [xs[x - 1], H - TBOT - r * TGAP];
+  }
   function trailPath(pts, upto) {
-    var d = 'M' + pts[0][0] + ' ' + pts[0][1], i, p0, p1, p2, p3;
+    var d = 'M' + pts[0][0] + ' ' + pts[0][1], i, a, b, out;
     for (i = 0; i < Math.min(upto, pts.length - 1); i++) {
-      p0 = pts[Math.max(0, i - 1)]; p1 = pts[i]; p2 = pts[i + 1]; p3 = pts[Math.min(pts.length - 1, i + 2)];
-      d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0] + ' ' + p2[1];
+      a = pts[i]; b = pts[i + 1];
+      if (a[1] === b[1] || i === 0) { d += 'L' + b[0] + ' ' + b[1]; continue; }
+      out = a[0] > 170 ? 58 : -58;
+      d += 'C' + (a[0] + out) + ' ' + a[1] + ' ' + (b[0] + out) + ' ' + b[1] + ' ' + b[0] + ' ' + b[1];
     }
     return d;
   }
-  var REWARD_AT = { 0: 0, 2: 1, 11: 2, 6: 3, 12: 4, 18: 5, 22: 6 };
   function renderTrail(reg) {
-    var s = S.settings, t = loadT(reg), nodes = trailNodes(s, t), n = countDone(t), ms = milestones(t), cw = currentWeek(s), today = todayISO();
+    var s = S.settings, t = loadT(reg), nodes = trailNodes(s, t), ms = milestones(t), cw = currentWeek(s), today = todayISO();
     pullT(reg);
-    var H = TTOP + (nodes.length - 1) * TSTEP + TBOT, pts = [[170, H - 50]], i, pos = 0, html = '';
-    for (i = 0; i < nodes.length; i++) pts.push(trailXY(i, H));
-    pts.push([170, 150]);
+    var H = TTOP + 7 * TGAP + TBOT, pts = [[20, H - TBOT]], pos = 0, html = '', rows = '', w;
+    nodes.forEach(function (nd) { pts.push(trailPoint(nd.w, nd.x, H)); });
+    var flag = trailPoint(8, 3, H); pts.push(flag);
     while (pos < nodes.length && nodes[pos].done) pos++;
-    function pct(v, of) { return (v / of * 100).toFixed(2) + '%'; }
-    function side(x, body, cls) {
-      /* labels sit on whichever side of the heart has more room */
-      return '<span class="tl ' + cls + (x < 170 ? ' r' : ' l') + '" style="top:' + '{Y}' + ';' + (x < 170 ? 'left:calc(' + pct(x, TW) + ' + 32px)' : 'right:calc(' + pct(TW - x, TW) + ' + 32px)') + '">' + body + '</span>';
-    }
+    function pct(v) { return (v / TW * 100).toFixed(2) + '%'; }
     nodes.forEach(function (nd, i) {
-      var p = pts[i + 1], x = p[0], y = p[1] + 'px', state = nd.done ? 'on' : (i === pos ? 'now' : 'todo');
-      html += '<li><button type="button" class="tn ' + state + (S.just === nd.k ? ' just' : '') + '" id="t-' + nd.k + '" data-act="trail-open" data-k="' + nd.k + '" style="left:' + pct(x, TW) + ';top:' + y + '" aria-label="Week ' + nd.w + ', session ' + nd.x + ': ' + esc(nd.s.title) + (nd.date ? ', ' + esc(dayLabel(nd.date)) : '') + '. ' + (nd.done ? 'Completed' : i === pos ? 'Next up' : 'Not done yet') + '">' + HEART + '</button>';
-      var wkAt = nd.w < 8 ? 3 * (nd.w - 1) + 1 : 21;
-      if (i === wkAt) {
-        var got = nodes.filter(function (z) { return z.w === nd.w && z.done; }).length, tot = nd.w === 8 ? 2 : 3;
-        html += side(x, '<small>Week ' + nd.w + (nd.w === cw ? ' · now' : '') + '</small><b>' + WEEKS[nd.w - 1][0] + '</b><small>' + got + ' of ' + tot + ' done</small>', 'wk' + (nd.w === cw ? ' cur' : '')).replace('{Y}', y);
-      } else if (i in REWARD_AT) {
-        var m = ms[REWARD_AT[i]];
-        html += side(x, MEDAL + '<span><b>' + m[0].replace(' Complete', '') + '</b><small>' + (m[1] ? 'Earned' : REWARD_HINT[REWARD_AT[i]]) + '</small></span>', 'rw' + (m[1] ? ' on' : '')).replace('{Y}', y);
-      }
-      html += '</li>';
+      var p = pts[i + 1], state = nd.done ? 'on' : (i === pos ? 'now' : 'todo'), rw = i in REWARD_AT ? ms[REWARD_AT[i]] : null;
+      html += '<li><button type="button" class="tn ' + state + (S.just === nd.k ? ' just' : '') + '" id="t-' + nd.k + '" data-act="trail-open" data-k="' + nd.k + '" style="left:' + pct(p[0]) + ';top:' + p[1] + 'px" aria-label="Week ' + nd.w + ', session ' + nd.x + ': ' + esc(nd.s.title) + (nd.date ? ', ' + esc(dayLabel(nd.date)) : '') + '. ' + (nd.done ? 'Completed' : i === pos ? 'Next up' : 'Not done yet') + (rw ? '. Reward: ' + rw[0] : '') + '">' + HEART + (rw ? '<i class="rwdot' + (rw[1] ? ' on' : '') + '">' + STAR.replace('arch-star', 'rwstar') + '</i>' : '') + '</button></li>';
     });
-    var nx = nodes[pos], days = countParts(s), bar;
+    for (w = 1; w <= 8; w++) {
+      var got = nodes.filter(function (z) { return z.w === w && z.done; }).length, tot = w === 8 ? 2 : 3;
+      rows += '<span class="trow' + (w === cw ? ' cur' : '') + '" style="top:' + (H - TBOT - (w - 1) * TGAP - 24) + 'px">Week ' + w + ' · ' + WEEKS[w - 1][0] + (got ? ' · ' + got + '/' + tot : '') + '</span>';
+    }
+    var nx = nodes[pos], days = countParts(s), bar, earned = ms.filter(function (m) { return m[1]; }).length;
     if (nx) {
       bar = '<div class="trail-cta"><div><small>' + (nx.date === today ? 'Today' : 'Next heart') + ' · Week ' + nx.w + '</small><b>' + esc(nx.s.title) + '</b></div><button type="button" class="btn btn-gold" data-act="tick" data-k="' + nx.k + '">Mark complete</button></div>';
     } else {
       bar = '<div class="trail-cta"><div><small>All ' + nodes.length + ' hearts earned</small><b>See you at the start line.</b></div></div>';
     }
     app.innerHTML = previewStrip() + topbar() + '<main class="pp trailpage" id="main"><div class="wrap">' + whoSwitch() +
-      '<p class="caps eyebrow">' + (cw === 0 ? 'Starts ' + esc(dayLabel(trainStart(s))) : cw === 9 ? 'Plan complete' : 'Week ' + cw + ' of 8') + '</p><h1 tabindex="-1">Your trail</h1>' +
-      '<p class="lede-in">Every workout is a heart. Fill them on the way up to race day.</p>' + trainSeg('trail') +
+      '<div class="trailhead"><h1 tabindex="-1">Your trail</h1>' + trainSeg('trail') + '</div>' +
+      '<div class="trailmeta"><p class="raceline">' + FLAG + '<span><b>Race day</b> ' + (s.raceDay ? esc(dayLabel(s.raceDay)) : '') + (days && !days.over ? ' · ' + days.d + ' days' : '') + '</span></p>' +
+        '<button type="button" class="rewards" data-act="rewards">' + MEDAL + '<b>' + earned + '/' + ms.length + '</b><span class="sr"> rewards earned</span></button></div>' +
       '<div class="trail" style="height:' + H + 'px">' +
         '<svg viewBox="0 0 ' + TW + ' ' + H + '" aria-hidden="true" preserveAspectRatio="none"><path class="tp-all" d="' + trailPath(pts, pts.length) + '"/><path class="tp-done" d="' + trailPath(pts, pos) + '"/></svg>' +
-        '<div class="tfinish" style="top:150px"><i>' + FLAG + '</i></div>' +
-        '<div class="tfinish-card"><small>Finish line</small><b>Race day</b><span>' + (s.raceDay ? esc(dayLabel(s.raceDay)) + ' · ' : '') + esc(s.startTime) + ' · 3.1 miles</span>' + (days && !days.over ? '<em>' + days.d + ' days to go</em>' : '') + '</div>' +
+        rows +
+        '<div class="tfinish" style="left:' + pct(flag[0]) + ';top:' + flag[1] + 'px"><i>' + FLAG + '</i></div>' +
         '<ol class="tnodes">' + html + '</ol>' +
-        '<div class="tstart" style="top:' + (H - 50) + 'px"><i></i><span><b>Start</b>' + (trainStart(s) ? esc(dayLabel(trainStart(s))) : '') + '</span></div>' +
-      '</div>' + bar +
-      '</div></main>' + tabbar('training');
+        '<div class="tstart" style="left:' + pct(20) + ';top:' + (H - TBOT) + 'px"><i></i><span>Start</span></div>' +
+      '</div>' +
+      bar + '</div></main>' + tabbar('training');
     var how = S.trailScroll; S.trailScroll = ''; S.just = '';
-    if (how) {
-      var cur = app.querySelector('.tn.now') || app.querySelector('.tfinish-card');
-      if (cur && cur.scrollIntoView) setTimeout(function () { try { cur.scrollIntoView({ block: 'center', behavior: how === 'smooth' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); } catch (e) { cur.scrollIntoView(); } }, 60);
+    if (how === 'smooth') {
+      var cur = app.querySelector('.tn.now');
+      if (cur && cur.scrollIntoView) setTimeout(function () { try { cur.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) { /* stays where it is */ } }, 60);
     }
+  }
+  function rewardsDialog() {
+    var reg = me(); if (!reg) return;
+    var ms = milestones(loadT(reg));
+    dlg.innerHTML = '<div class="dlg-head"><h2>Rewards</h2><button class="dlg-x" data-act="close-dlg" aria-label="Close">×</button></div>' +
+      '<div class="dlg-body"><ul class="rwlist">' + ms.map(function (m, i) {
+        return '<li class="' + (m[1] ? 'on' : '') + '">' + MEDAL + '<span><b>' + m[0] + '</b><small>' + (m[1] ? 'Earned' : m[2]) + '</small></span></li>';
+      }).join('') + '</ul></div>';
+    openDlg();
   }
   function sessDialog(k) {
     var reg = me(); if (!reg || !/^w[1-8]s[1-3]$/.test(k)) return;
@@ -2995,18 +2990,18 @@ var Core = (function () {
     }
     var ms = milestones(t);
     app.innerHTML = previewStrip() + topbar() + '<main class="pp" id="main"><div class="wrap">' + whoSwitch() +
-      '<p class="caps eyebrow">' + (cw === 0 ? 'Starts ' + esc(dayLabel(trainStart(s))) : cw === 9 ? 'Plan complete' : 'Week ' + cw + ' of 8') + '</p><h1 tabindex="-1">Your 8-week plan</h1>' +
-      '<p class="lede-in">Three sessions a week with rest days between. Go by feel. It’s all optional.</p>' + (V2 ? trainSeg('plan') : '') +
+      (V2 ? '<div class="trailhead"><h1 tabindex="-1">Your plan</h1>' + trainSeg('plan') + '</div>' : '<p class="caps eyebrow">' + (cw === 0 ? 'Starts ' + esc(dayLabel(trainStart(s))) : cw === 9 ? 'Plan complete' : 'Week ' + cw + ' of 8') + '</p><h1 tabindex="-1">Your 8-week plan</h1>') +
+      (V2 ? '' : '<p class="lede-in">Three sessions a week with rest days between. Go by feel. It’s all optional.</p>') +
       '<fieldset class="levels-wrap"><legend class="caps">Training level</legend><div class="choices levels">' + Core.LEVELS.map(function (lv) {
         return '<label class="choice"><input type="radio" name="level" value="' + lv + '"' + (t.level === lv ? ' checked' : '') + '><span><b>' + LEVEL_INFO[lv].name + '</b><small>' + LEVEL_INFO[lv].blurb + '</small></span></label>';
       }).join('') + '</div><p class="hint">Switch any time.</p></fieldset>' +
-      '<section class="card prog" aria-label="Training progress">' + progressBar(pct, 'Training completed') + '<p class="prog-line"><b>' + pct + '%</b> ' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts</p></section>' +
+      (V2 ? '' : '<section class="card prog" aria-label="Training progress">' + progressBar(pct, 'Training completed') + '<p class="prog-line"><b>' + pct + '%</b> ' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts</p></section>') +
       '<details class="card fold"><summary>Before you start</summary><p>This plan is general guidance, not medical advice. If you have a health condition or haven’t exercised in a while, check with a doctor first. Stop if you feel chest pain, dizziness, faintness, or unusual shortness of breath, and get medical help.</p></details>' +
       html +
       '<details class="card fold"><summary>On rest days (optional)</summary><p>Five to ten easy minutes is plenty: calf and hip-flexor stretches, 10 bodyweight squats, 10 glute bridges, and a 20-second plank. Skip anything that hurts.</p></details>' +
-      '<section class="card" aria-label="Milestones"><h2>Milestones</h2><ul class="badges">' + ms.map(function (m) {
+      (V2 ? '' : '<section class="card" aria-label="Milestones"><h2>Milestones</h2><ul class="badges">' + ms.map(function (m) {
         return '<li class="badge' + (m[1] ? ' on' : '') + '">' + STAR.replace('arch-star', 'badge-star') + '<b>' + m[0] + '</b><span>' + (m[1] ? 'Earned' : m[2]) + '</span></li>';
-      }).join('') + '</ul></section>' +
+      }).join('') + '</ul></section>') +
       '</div></main>' + tabbar('training');
     S.just = '';
   }
@@ -3053,9 +3048,8 @@ var Core = (function () {
     }
     if (S.view === 'find') { S.errors = {}; }
     if (S.view === 'organizer') enterOrg();
-    if (V2 && S.view === 'training' && S.trainView !== 'plan') S.trailScroll = 'auto';
     render();
-    if (!S.trailScroll && !(V2 && S.view === 'training' && S.trainView !== 'plan')) window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
 
@@ -3204,7 +3198,7 @@ var Core = (function () {
     if (act === 'train-view') { S.trainView = t.getAttribute('data-v'); S.trailScroll = 'auto'; render(); if (S.trainView === 'plan') window.scrollTo(0, 0); return; }
     if (act === 'see-trail') { S.trainView = 'trail'; return; }
     if (act === 'plan-open') { var pk = t.getAttribute('data-k'); closeDlg(); S.trainView = 'plan'; S.openSess = pk; S.openWeeks[pk.charAt(1)] = true; render(); var tgt = document.getElementById('s-' + pk); if (tgt) tgt.scrollIntoView({ block: 'center' }); e.preventDefault(); return; }
-    if (act === 'accent') { var ac = t.getAttribute('data-a'); store.set('accent', ac); document.documentElement.setAttribute('data-accent', ac); return render(); }
+    if (act === 'rewards') return rewardsDialog();
     if (act === 'wk-open') { var ok = t.getAttribute('data-k'); S.openSess = S.openSess === ok ? '' : ok; S.cheer = 0; render(); var back = app.querySelector('[data-act="wk-open"][data-k="' + ok + '"]'); if (back) back.focus(); return; }
     if (act === 'see-wk') { var sk = t.getAttribute('data-k'); S.openSess = sk; S.openWeeks[sk.charAt(1)] = true; S.trainView = 'plan'; return; }
     if (act === 'gift-chip') {

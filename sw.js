@@ -1,5 +1,5 @@
 /* The Thirty-One Run: keeps the app opening when the connection is poor or gone. */
-const CACHE = 't31-d09140a1f7';
+const CACHE = 't31-8b9122932f';
 const HOME = new URL(self.registration.scope).pathname;
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "fonts/montserrat-latin-400-normal.woff2", "fonts/montserrat-latin-500-normal.woff2", "fonts/montserrat-latin-600-normal.woff2", "fonts/montserrat-latin-700-normal.woff2", "fonts/montserrat-latin-800-normal.woff2", "fonts/montserrat-latin-900-normal.woff2", "fonts/playfair-display-latin-400-italic.woff2", "fonts/playfair-display-latin-500-italic.woff2", "fonts/playfair-display-latin-500-normal.woff2", "fonts/playfair-display-latin-600-italic.woff2", "fonts/playfair-display-latin-600-normal.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "img/31-mark.jpg", "img/logo.webp", "img/share.jpg"];
 

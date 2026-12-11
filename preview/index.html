@@ -1016,8 +1016,6 @@ html.v2 {
   --bad: #FF8E80; --good: #7FE0A6; --r: 18px;
   --serif: "Archivo", "Arial Narrow", Arial, sans-serif; --sans: "Archivo", Arial, sans-serif;
 }
-html.v2[data-accent="lime"] { --acc: #D6F54A; --acc-ink: #14170A; --acc-soft: rgba(214, 245, 74, .13); }
-html.v2[data-accent="blue"] { --acc: #93A1FF; --acc-ink: #0B0C18; --acc-soft: rgba(147, 161, 255, .17); }
 html.v2 body { background: var(--ivory); color: var(--ink); font-family: var(--sans); }
 html.v2 body * { font-style: normal !important; }
 /* panels that were always dark keep dark surface and light ink */
@@ -1051,12 +1049,7 @@ html.v2 :focus-visible, html.v2 .on-dark :focus-visible, html.v2 .input:focus, h
 
 /* ---------- preview strip, top bar, bottom bar ---------- */
 html.v2 .strip { background: #121214; border-bottom: 1px solid var(--line-soft); color: var(--mut); font-size: 12.5px; }
-html.v2 .v2strip .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-block: 8px; }
-html.v2 .swatches { display: inline-flex; gap: 6px; }
-html.v2 .sw { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px 0 8px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 12px; font-weight: 600; }
-html.v2 .sw i { width: 12px; height: 12px; border-radius: 50%; background: #E6C37E; }
-html.v2 .sw-lime i { background: #D6F54A; } html.v2 .sw-blue i { background: #93A1FF; }
-html.v2 .sw[aria-pressed="true"] { border-color: var(--acc); background: var(--acc-soft); }
+html.v2 .v2strip .wrap { padding-block: 5px; justify-content: center; text-align: center; }
 html.v2 .topbar { background: rgba(10, 10, 11, .92); border-bottom: 1px solid var(--line-soft); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 html.v2 .brand span { font-family: var(--serif); font-stretch: 125%; font-weight: 800; letter-spacing: .04em; font-size: 11px; line-height: 1.2; }
 @media (min-width: 372px) { html.v2 .brand span { white-space: nowrap; } }
@@ -1131,107 +1124,195 @@ html.v2 .org-head h1 { color: var(--acc); font-size: 14px; }
 html.v2 .tabs button[aria-selected="true"] { color: var(--acc); border-bottom-color: var(--acc); }
 html.v2 .pay-status { border-color: var(--acc); border-radius: 14px; }
 
-/* ---------- dashboard ---------- */
-html.v2 .hello { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: 6px; }
-html.v2 .hello-hi { font-size: 13px; color: var(--mut); letter-spacing: .06em; }
-html.v2 .hello h1 { margin: 2px 0 0; font-size: clamp(30px, 9.6vw, 44px); line-height: 1; overflow-wrap: anywhere; }
-html.v2 .bibchip { flex: none; display: grid; place-items: center; min-width: 74px; padding: 8px 12px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line-soft); color: var(--ink); text-decoration: none; }
+/* ---------- dashboard: one screen ---------- */
+html.v2 .hello { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+html.v2 .hello-hi { font-size: 12px; color: var(--mut); letter-spacing: .06em; }
+html.v2 .hello h1 { margin: 1px 0 0; font-size: clamp(26px, 8.2vw, 36px); line-height: 1; overflow-wrap: anywhere; }
+html.v2 .bibchip { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 8px 12px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line-soft); color: var(--ink); text-decoration: none; min-height: 44px; }
 html.v2 .bibchip span { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
-html.v2 .bibchip b { font-size: 22px; line-height: 1.1; color: var(--acc); }
-html.v2 .hello-q { margin: 10px 0 18px; font-size: 17px; color: #D2CDC3; }
+html.v2 .bibchip b { font-size: 19px; line-height: 1.1; color: var(--acc); }
 html.v2 .next-up.hot { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
 html.v2 .next-up.hot :is(.eyebrow, h2, p) { color: var(--acc-ink); }
-html.v2 .next-up.hot h2 { font-size: 22px; line-height: 1.15; }
-html.v2 .next-up.hot .btn { background: #0A0A0B; border-color: #0A0A0B; color: #F3F0E9; }
+html.v2 .next-up.hot .eyebrow { margin-bottom: 4px; font-size: 11px; }
+html.v2 .next-up.hot h2 { font-size: 20px; line-height: 1.15; margin: 0 0 2px; }
+html.v2 .next-up.hot p { font-size: 13.5px; }
+html.v2 .next-up.hot .btn { flex: 1; min-height: 46px; padding: 8px 10px; background: #0A0A0B; border-color: #0A0A0B; color: #F3F0E9; }
 html.v2 .next-up.hot .btn-line { background: transparent; color: var(--acc-ink); border-color: rgba(0, 0, 0, .45); }
 html.v2 .next-up.hot :focus-visible { outline-color: #0A0A0B; }
-html.v2 .ringcard { display: flex; align-items: center; gap: 18px; }
-html.v2 .ringwrap { position: relative; flex: none; width: 116px; height: 116px; }
+html.v2 .statrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+html.v2 .statrow li { display: grid; align-content: center; justify-items: center; gap: 4px; min-height: 104px; padding: 10px 6px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line-soft); text-align: center; }
+html.v2 .statrow b { font-family: var(--serif); font-stretch: 125%; font-weight: 800; font-size: 26px; line-height: 1; color: var(--acc); }
+html.v2 .statrow b small { font-size: 13px; color: var(--mut); }
+html.v2 .statrow span { font-size: 11.5px; line-height: 1.25; color: var(--mut); }
+html.v2 .ringwrap { position: relative; width: 58px; height: 58px; }
 html.v2 .ring { display: block; width: 100%; height: 100%; }
-html.v2 .ring circle { fill: none; stroke-width: 11; stroke-linecap: round; }
-html.v2 .ring-bg { stroke: rgba(255, 255, 255, .1); } html.v2 .ring-fg { stroke: var(--acc); transition: stroke-dashoffset .6s ease; }
+html.v2 .ring circle { fill: none; stroke-width: 12; stroke-linecap: round; }
+html.v2 .ring-bg { stroke: rgba(255, 255, 255, .12); } html.v2 .ring-fg { stroke: var(--acc); transition: stroke-dashoffset .6s ease; }
 html.v2 .ring-in { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-html.v2 .ring-in b { font-size: 26px; line-height: 1; } html.v2 .ring-in small { font-size: 13px; }
-html.v2 .ring-in span { font-size: 11px; color: var(--mut); margin-top: 3px; }
-html.v2 .ministats { flex: 1; display: grid; gap: 8px; }
-html.v2 .ministats li { display: flex; align-items: baseline; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
-html.v2 .ministats li:last-child { border-bottom: 0; padding-bottom: 0; }
-html.v2 .ministats b { font-size: 20px; min-width: 34px; color: var(--ink); } html.v2 .ministats span { font-size: 13px; color: var(--mut); }
+html.v2 .statrow .ring-in b { font-size: 14px; color: var(--ink); } html.v2 .ring-in small { font-size: 9px; }
+html.v2 .ring-in span { display: none; }
+html.v2 .trailcard { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+html.v2 .tc-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+html.v2 .trailcard .eyebrow { margin: 0; font-size: 11px; }
+html.v2 .trailcard b { font-family: var(--serif); font-stretch: 108%; font-size: 15px; }
+html.v2 .mini-hearts { display: flex; align-items: center; gap: 4px; }
+html.v2 .mini-hearts i { display: grid; place-items: center; }
+html.v2 .mini-hearts svg { width: 24px; height: 24px; fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 1.7; stroke-linejoin: round; }
+html.v2 .mini-hearts .on svg { fill: var(--acc); stroke: var(--acc); }
+html.v2 .trailcard > .arrow { flex: none; width: 18px; height: 18px; color: var(--acc); }
+html.v2 .home2 .paynow { margin-top: 12px; gap: 6px; }
+html.v2 .chatrow { margin-top: 10px; text-align: center; }
 html.v2 .count { background: var(--paper); border-color: var(--line-soft); }
 html.v2 .count .caps, html.v2 .count-nums b { color: var(--acc); }
-html.v2 .trailcard { display: grid; gap: 8px; text-decoration: none; color: var(--ink); margin-top: 14px; }
-html.v2 .trailcard b { font-family: var(--serif); font-stretch: 112%; font-size: 17px; }
-html.v2 .mini-hearts { display: flex; align-items: center; gap: 0; margin: 4px 0; }
-html.v2 .mini-hearts i { display: grid; place-items: center; width: 38px; height: 38px; position: relative; margin-right: 26px; }
-html.v2 .mini-hearts i::after { content: ""; position: absolute; left: 100%; top: 50%; width: 26px; border-top: 2px dashed rgba(255, 255, 255, .28); }
-html.v2 .mini-hearts i:last-child { margin-right: 0; } html.v2 .mini-hearts i:last-child::after { display: none; }
-html.v2 .mini-hearts svg { width: 30px; height: 30px; fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
-html.v2 .mini-hearts .on svg { fill: var(--acc); stroke: var(--acc); }
-html.v2 .mini-hearts .flagdot svg { stroke: var(--acc); width: 26px; height: 26px; }
-html.v2 .trailcard .go { display: inline-flex; align-items: center; gap: 6px; color: var(--acc); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
-html.v2 .trailcard .go svg { width: 16px; height: 16px; }
 
 /* ---------- training: view switch, plan ---------- */
-html.v2 .seg { position: sticky; top: 86px; z-index: 20; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 14px 0 16px; border-radius: 999px; background: rgba(31, 31, 34, .96); border: 1px solid var(--line-soft); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-html.v2 .seg button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: #C9C4BA; font-size: 12.5px; letter-spacing: .06em; }
+html.v2 .trailhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html.v2 .trailhead h1 { margin: 0; font-size: 22px; }
+html.v2 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 999px; background: var(--raise); border: 1px solid var(--line-soft); min-width: 168px; }
+html.v2 .seg button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: #C9C4BA; font-size: 11.5px; letter-spacing: .06em; }
 html.v2 .seg button[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
+html.v2 .pp > .wrap > .seg { margin: 0 0 12px; }
 html.v2 .week.now { border-color: var(--acc); box-shadow: none; }
 html.v2 .tick { background: var(--raise); border-color: rgba(255, 255, 255, .35); }
 html.v2 .sess.fin .tick { background: var(--acc); border-color: var(--acc); } html.v2 .sess.fin .tick svg { stroke: var(--acc-ink); }
 html.v2 .tick-race { background: var(--acc); color: var(--acc-ink); }
 html.v2 .cheer { background: var(--acc-soft); color: var(--acc); border-radius: 12px; }
-html.v2 .badge b { color: var(--ink); } html.v2 .badge-star { fill: var(--taupe); }
-html.v2 .badge.on { background: var(--acc-soft); border-color: var(--acc); color: #D2CDC3; }
-html.v2 .badge.on b { color: var(--acc); } html.v2 .badge.on .badge-star { fill: var(--acc); }
+html.v2 .levels .choice span { min-height: 44px; padding: 8px 4px; }
+html.v2 .levels .choice small { display: none; }
+html.v2 .levels-wrap .hint { display: none; }
+html.v2 .week summary b { font-size: 16px; }
+html.v2 .week summary { min-height: 44px; }
 
-/* ---------- training: the heart trail ---------- */
-html.v2 .trail { position: relative; width: 100%; max-width: 400px; margin: 8px auto 0; }
+/* ---------- training: the heart trail, climbing in switchbacks ---------- */
+html.v2 .trailmeta { display: flex; gap: 8px; margin-top: 10px; }
+html.v2 .raceline { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line-soft); font-size: 13px; color: var(--mut); white-space: nowrap; overflow: hidden; }
+html.v2 .raceline span { overflow: hidden; text-overflow: ellipsis; }
+html.v2 .raceline svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html.v2 .raceline b { color: var(--ink); font-weight: 700; }
+html.v2 .raceline em { margin-left: auto; padding: 2px 9px; border-radius: 999px; background: var(--acc-soft); color: var(--acc); font-size: 12px; font-weight: 700; white-space: nowrap; }
+html.v2 .trail { position: relative; width: 100%; max-width: 400px; margin: 2px auto 0; }
 html.v2 .trail > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-html.v2 .tp-all { fill: none; stroke: rgba(255, 255, 255, .26); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+html.v2 .tp-all { fill: none; stroke: rgba(255, 255, 255, .26); stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 html.v2 .tp-done { fill: none; stroke: var(--acc); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 html.v2 .tnodes { margin: 0; padding: 0; list-style: none; }
-html.v2 .tn { position: absolute; transform: translate(-50%, -50%); width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ivory); padding: 0; }
-html.v2 .tn .hrt { width: 34px; height: 34px; fill: #0A0A0B; stroke: rgba(255, 255, 255, .55); stroke-width: 1.6; stroke-linejoin: round; }
+html.v2 .tn { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; padding: 0; }
+html.v2 .tn .hrt { width: 30px; height: 30px; fill: #0A0A0B; stroke: rgba(255, 255, 255, .6); stroke-width: 1.7; stroke-linejoin: round; }
 html.v2 .tn.on .hrt { fill: var(--acc); stroke: var(--acc); }
-html.v2 .tn.now .hrt { stroke: var(--acc); stroke-width: 2; }
-html.v2 .tn.now::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--acc); opacity: .75; animation: v2pulse 1.8s ease-out infinite; }
+html.v2 .tn.now .hrt { stroke: var(--acc); stroke-width: 2.1; }
+html.v2 .tn.now::before { content: ""; position: absolute; inset: 1px; border-radius: 50%; border: 2px solid var(--acc); opacity: .75; animation: v2pulse 1.8s ease-out infinite; }
 html.v2 .tn.just .hrt { animation: v2pop .5s ease-out; }
-@keyframes v2pulse { 0% { transform: scale(.82); opacity: .9; } 100% { transform: scale(1.3); opacity: 0; } }
+@keyframes v2pulse { 0% { transform: scale(.82); opacity: .9; } 100% { transform: scale(1.22); opacity: 0; } }
 @keyframes v2pop { 0% { transform: scale(.5); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { html.v2 .tn.now::before { animation: none; } html.v2 .tn.just .hrt { animation: none; } }
-html.v2 .tl { position: absolute; transform: translateY(-50%); max-width: 50%; display: block; padding: 7px 10px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line-soft); font-size: 12px; line-height: 1.25; color: var(--mut); }
-html.v2 .tl::before { content: ""; position: absolute; top: 50%; width: 9px; border-top: 1px solid rgba(255, 255, 255, .35); }
-html.v2 .tl.r::before { right: 100%; } html.v2 .tl.l::before { left: 100%; }
-html.v2 .tl b { display: block; color: var(--ink); font-family: var(--serif); font-stretch: 106%; font-weight: 700; font-size: 13px; }
-html.v2 .tl small { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
-html.v2 .tl.wk.cur { border-color: var(--acc); } html.v2 .tl.wk.cur small:first-child { color: var(--acc); }
-html.v2 .tl.rw { display: flex; align-items: center; gap: 8px; }
-html.v2 .tl.rw svg { flex: none; width: 26px; height: 26px; fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-html.v2 .tl.rw small { text-transform: none; letter-spacing: 0; font-size: 11px; }
-html.v2 .tl.rw.on { background: var(--acc-soft); border-color: var(--acc); } html.v2 .tl.rw.on svg { stroke: var(--acc); } html.v2 .tl.rw.on b, html.v2 .tl.rw.on small { color: var(--acc); }
-html.v2 .tfinish { position: absolute; left: 50%; transform: translate(-50%, -50%); }
-html.v2 .tfinish i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--acc); }
-html.v2 .tfinish svg { width: 26px; height: 26px; fill: none; stroke: var(--acc-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-html.v2 .tfinish-card { position: absolute; top: 0; left: 0; right: 0; text-align: center; padding: 14px 12px 12px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line-soft); }
-html.v2 .tfinish-card small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); }
-html.v2 .tfinish-card b { display: block; font-size: 22px; line-height: 1.15; margin-top: 2px; }
-html.v2 .tfinish-card span { display: block; font-size: 13px; color: var(--mut); margin-top: 2px; }
-html.v2 .tfinish-card em { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: var(--acc-soft); color: var(--acc); font-size: 12px; font-weight: 700; }
-html.v2 .tstart { position: absolute; left: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; }
-html.v2 .tstart i { width: 16px; height: 16px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 5px var(--acc-soft); }
-html.v2 .tstart span { position: absolute; top: 26px; white-space: nowrap; font-size: 12px; color: var(--mut); text-align: center; }
-html.v2 .tstart b { display: block; color: var(--ink); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
-html.v2 .trail-cta { position: sticky; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 26px; padding: 10px 10px 10px 16px; border-radius: 20px; background: rgba(31, 31, 34, .96); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 12px 34px rgba(0, 0, 0, .5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+html.v2 .rwdot { position: absolute; top: 1px; right: 0; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 50%; background: #0A0A0B; }
+html.v2 .rwstar { width: 11px; height: 11px; fill: rgba(255, 255, 255, .55); }
+html.v2 .rwdot.on .rwstar { fill: var(--acc); }
+html.v2 .tn.on .rwdot { background: #0A0A0B; }
+html.v2 .trow { position: absolute; left: 0; right: 0; transform: translateY(-50%); line-height: 1; text-align: center; font-size: 9.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9C978E; pointer-events: none; white-space: nowrap; }
+html.v2 .trow.cur { color: var(--acc); }
+html.v2 .tfinish { position: absolute; transform: translate(-50%, -50%); }
+html.v2 .tfinish i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--acc); }
+html.v2 .tfinish svg { width: 20px; height: 20px; fill: none; stroke: var(--acc-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+html.v2 .tstart { position: absolute; transform: translate(-50%, -50%); }
+html.v2 .tstart i { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 4px var(--acc-soft); }
+html.v2 .tstart span { position: absolute; top: 16px; left: -6px; white-space: nowrap; font-size: 9.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+html.v2 .rewards { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line-soft); color: var(--ink); font-size: 13px; }
+html.v2 .rewards svg { width: 20px; height: 20px; fill: none; stroke: var(--acc); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+html.v2 .rewards b { color: var(--acc); font-weight: 800; } html.v2 .rewards span { color: var(--mut); }
+html.v2 .medals { display: flex; gap: 3px; }
+html.v2 .medals svg, html.v2 .rwlist svg { width: 24px; height: 24px; fill: none; stroke: rgba(255, 255, 255, .42); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+html.v2 .medals .on svg, html.v2 .rwlist .on svg { stroke: var(--acc); }
+html.v2 .rwlist { display: grid; gap: 0; }
+html.v2 .rwlist li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+html.v2 .rwlist li:last-child { border-bottom: 0; }
+html.v2 .rwlist svg { flex: none; width: 30px; height: 30px; }
+html.v2 .rwlist b { display: block; font-weight: 700; } html.v2 .rwlist small { display: block; font-size: 13px; color: var(--mut); }
+html.v2 .rwlist .on small { color: var(--acc); }
+html.v2 .trail-cta { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 8px 8px 8px 14px; border-radius: 18px; background: rgba(31, 31, 34, .96); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 12px 34px rgba(0, 0, 0, .5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 html.v2 .trail-cta div { min-width: 0; }
-html.v2 .trail-cta small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
-html.v2 .trail-cta b { display: block; font-size: 14px; line-height: 1.25; }
-html.v2 .trail-cta .btn { flex: none; min-height: 46px; padding: 8px 14px; font-size: 12px; }
+html.v2 .trail-cta small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+html.v2 .trail-cta b { display: block; font-size: 13.5px; line-height: 1.25; }
+html.v2 .trail-cta .btn { flex: none; min-height: 44px; padding: 8px 14px; font-size: 12px; }
 html.v2 .sessdlg h3 { font-size: 19px; line-height: 1.15; margin: 4px 0 4px; }
 html.v2 .sess-amt { color: var(--mut); margin-bottom: 12px; }
 html.v2 .sess-dl div { padding: 10px 0; border-top: 1px dashed var(--line); }
 html.v2 .sess-dl dt { color: var(--acc); margin-bottom: 2px; } html.v2 .sess-dl dd { margin: 0; color: #D2CDC3; }
 html.v2 .sessdlg .rowbtns { margin-top: 16px; }
 html.v2 .info h3, html.v2 .keep h3, html.v2 dialog .info h2 { font-size: 17px; line-height: 1.15; }
+
+/* ---------- less scrolling everywhere (audit, December 11) ---------- */
+html.v2 .topbar-in.logo { min-height: 58px; } html.v2 .brand-logo { height: 46px; }
+html.v2 .tabbar { padding: 6px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+html.v2 .tabbar a { min-height: 46px; gap: 1px; } html.v2 .tabbar svg { width: 20px; height: 20px; }
+html.v2 .tabbed { padding-bottom: 84px; }
+html.v2 #app.tabbed ~ .toast { top: 8px; bottom: auto; }
+html.v2 .pp { padding: 14px 0 20px; }
+html.v2 .pp h1 { margin: 0 0 10px; }
+html.v2 .pp .card, html.v2 .card { margin-top: 10px; padding: 14px 16px; }
+html.v2 .eyebrow { margin-bottom: 6px; }
+/* event screen */
+html.v2 .hero, html.v2 .hero.hero-app { padding: 16px 0 12px !important; }
+html.v2 .hero-app .arch { margin: 0 auto 6px; }
+html.v2 .arch-logo { width: min(46%, 172px); }
+html.v2 .arch-title.art { margin: 6px 0 4px; }
+html.v2 .hero-app .arch-foot { margin-top: 4px; padding-top: 4px; }
+html.v2 .hero-app .hero-tag { font-size: 14px; }
+html.v2 .chips3 { margin: 10px 0 0; } html.v2 .chips3 li { padding: 9px 6px 8px; border-radius: 14px; }
+html.v2 .hero-app .hero-actions { margin-top: 12px; gap: 8px; grid-template-columns: 1fr; }
+html.v2 .hero-actions .btn { min-height: 50px; } html.v2 .hero-actions .btn-line { min-height: 44px; }
+html.v2 .hero-find a { min-height: 36px; }
+html.v2 .hero-status { margin-top: 8px; font-size: 12.5px; }
+html.v2 .hero-find { margin-top: 0; }
+html.v2 .mine { margin-top: 12px; padding: 12px 14px; }
+html.v2 .explore { padding-top: 10px; }
+html.v2 .sec:last-of-type { padding-bottom: 16px; }
+html.v2 .explore .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+html.v2 .explore .tile { min-height: 74px; padding: 10px 8px 8px; border-radius: 16px; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+html.v2 .explore .tile::after { display: none; }
+html.v2 .explore .tile b { font-size: 12.5px; line-height: 1.15; }
+html.v2 .explore .tile span { display: none; }
+html.v2 .foot { padding: 4px 0 14px; } html.v2 .foot .caps { margin-bottom: 2px; }
+/* sign-up */
+html.v2 .flow { padding: 6px 0 24px; }
+html.v2 .flow-back { min-height: 36px; }
+html.v2 .sheet-top.logo { padding: 8px 30px 6px; } html.v2 .sheet-logo { height: 58px; }
+html.v2 .sheet-name { display: none; }
+html.v2 .sheet-body { padding: 14px 16px 16px; }
+html.v2 .stages { margin-bottom: 10px; } html.v2 .stages li { font-size: 11.5px; gap: 3px; } html.v2 .stages i { width: 24px; height: 24px; font-size: 11px; }
+html.v2 .step-count { margin-bottom: 2px; font-size: 11px; }
+html.v2 .sheet-body h1 { font-size: 21px; font-stretch: 112%; line-height: 1.1; margin: 2px 0 4px; }
+html.v2 .sheet-body .lede { font-size: 14px; margin-bottom: 10px; }
+html.v2 .field { margin-top: 12px; }
+html.v2 .field > label:not(.check), html.v2 .field > .label { margin-bottom: 5px; font-size: 11px; }
+html.v2 :is(.input, .select) { min-height: 48px; padding: 10px 14px; }
+html.v2 .choices { gap: 8px; }
+html.v2 .choice span { min-height: 52px; padding: 12px 14px; }
+html.v2 .sizes .choice span { min-height: 44px; padding: 8px 2px; }
+html.v2 .levels .choice span { min-height: 44px; padding: 8px 4px; }
+html.v2 .hint { font-size: 12.5px; margin-top: 4px; }
+html.v2 .nav { margin-top: 16px; } html.v2 .nav .btn { min-height: 50px; }
+html.v2 .shirt-pic svg.art { max-height: 150px; }
+html.v2 .shirt-pic { margin-bottom: 10px; }
+html.v2 .callout { padding: 9px 12px; font-size: 13.5px; }
+html.v2 .waiver { max-height: 190px; overflow: auto; font-size: 13.5px; }
+html.v2 .check { padding: 8px 10px; min-height: 48px; }
+html.v2 .review div { padding: 8px 0; }
+html.v2 .gifts .gift-main span { min-height: 60px; }
+/* completion, bib */
+html.v2 .done .bib, html.v2 .pp .bib { max-width: 300px; margin-left: auto; margin-right: auto; }
+html.v2 .done h1 { margin: 16px 0 6px; font-size: 24px; }
+html.v2 .done .code { margin-top: 10px; padding: 9px; }
+html.v2 .done .hero-actions { margin-top: 12px; }
+html.v2 .paynow { margin-top: 12px; gap: 8px; }
+html.v2 .week { padding: 10px 14px; margin-top: 8px; }
+html.v2 .week .wk-no { font-size: 10.5px; }
+html.v2 .levels-wrap { margin-top: 12px; }
+html.v2 .levels-wrap legend { margin-bottom: 6px; }
+/* the bottom bar already has Home, so the top bar drops its button; the event screen needs no top bar at all */
+html.v2 #app.tabbed .topbar .btn { display: none; }
+html.v2 .topbar.bare { display: none; }
+html.v2 .topbar-in.logo { justify-content: center; }
+@media (max-width: 350px) { html.v2 .trailhead h1 { font-size: 17px; white-space: nowrap; } html.v2 .seg { min-width: 140px; } html.v2 .seg button { padding: 0 8px; } }
 
 </style>
 </head>
@@ -1653,7 +1734,6 @@ var Core = (function () {
     set: function (k, v) { mem[k] = v; try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* keep in memory */ } },
     del: function (k) { delete mem[k]; try { localStorage.removeItem(KEY + k); } catch (e) { /* nothing to remove */ } }
   };
-  if (V2) document.documentElement.setAttribute('data-accent', store.get('accent', 'gold'));
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function longDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
@@ -1814,13 +1894,7 @@ var Core = (function () {
   function canRegister() { return formLive() && (!S.sheetUrl || !S.eventLoaded || S.state === 'open'); }
   function previewStrip() {
     if (S.sheetUrl || !formLive()) return '';
-    if (V2) {
-      var now = store.get('accent', 'gold');
-      return '<aside class="strip v2strip" aria-label="Preview notice"><div class="wrap"><span>New-look preview. Sign-ups here stay on this phone.</span>' +
-        '<span class="swatches" role="group" aria-label="Accent colour">' + [['gold', 'Gold'], ['lime', 'Lime'], ['blue', 'Blue']].map(function (a) {
-          return '<button type="button" class="sw sw-' + a[0] + '" data-act="accent" data-a="' + a[0] + '" aria-pressed="' + (now === a[0]) + '"><i aria-hidden="true"></i>' + a[1] + '</button>';
-        }).join('') + '</span></div></aside>';
-    }
+    if (V2) return '<aside class="strip v2strip" aria-label="Preview notice"><div class="wrap"><span>New-look preview. Sign-ups here stay on this phone.</span></div></aside>';
     return '<aside class="strip" aria-label="Preview notice"><div class="wrap"><span>Preview mode. Sign-ups stay on this device until a Google Sheet is connected.</span><a href="#organizer">Set up</a></div></aside>';
   }
 
@@ -1866,7 +1940,7 @@ var Core = (function () {
   };
   function topbar(bare) {
     /* bare: the event screen shows the full logo right below, so its top bar carries only the star. */
-    return '<header class="topbar on-dark"><div class="topbar-in' + (bare ? '' : ' logo') + '">' +
+    return '<header class="topbar on-dark' + (bare ? ' bare' : '') + '"><div class="topbar-in' + (bare ? '' : ' logo') + '">' +
       '<a class="brand" href="#home">' + (bare ? STAR.replace('arch-star', 'brand-star') + '<span class="sr">The Thirty-One Run</span>' : '<img class="brand-logo" src="img/logo.webp" alt="The Thirty-One Run" width="640" height="604">') + '</a>' +
       (S.mine.length ? '<a class="btn btn-gold btn-small" href="#me">My dashboard</a>' : (canRegister() ? '<a class="btn btn-gold btn-small" href="#register">Register</a>' : '')) + '</div></header>';
   }
@@ -3061,7 +3135,7 @@ var Core = (function () {
   }
   function renderMeV2(reg) {
     var s = S.settings, t = loadT(reg), n = countDone(t), pct = Math.round(n / Core.TRAINING_TOTAL * 100), cw = currentWeek(s), nx = nextWorkout(t, s), next;
-    var ms = milestones(t), earned = ms.filter(function (m) { return m[1]; }).length, nodes = trailNodes(s, t);
+    var ms = milestones(t), earned = ms.filter(function (m) { return m[1]; }).length, nodes = trailNodes(s, t), days = countParts(s);
     pullT(reg);
     if (nx) {
       next = '<section class="card next-up hot" aria-label="Next workout"><p class="caps eyebrow">' + (cw === 0 ? 'Training starts ' + esc(dayLabel(trainStart(s))) : 'Next up · Week ' + nx.w) + '</p>' +
@@ -3071,85 +3145,87 @@ var Core = (function () {
       next = '<section class="card next-up hot" aria-label="Next workout"><p class="caps eyebrow">Training</p><h2>' + (cw === 9 ? 'The plan is complete' : 'Every workout is done') + '</h2><p>' + (cw === 9 ? 'Thanks for getting ready with us.' : 'All that’s left is race day.') + '</p></section>';
     }
     var wk = Math.min(8, Math.max(1, cw)), wkNodes = nodes.filter(function (x) { return x.w === wk; });
-    function tile(href, icon, title, sub, ext) {
-      return '<li><a class="tile" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + ICONS[icon] + '<b>' + title + '</b><span>' + sub + '</span></a></li>';
-    }
+    var race = !days ? '' : days.over ? '<li><b>' + (days.today ? 'Today' : 'Done') + '</b><span>race day</span></li>' : '<li><b>' + days.d + '</b><span>days to race</span></li>';
     app.innerHTML = previewStrip() + topbar() + '<main class="pp home2" id="main"><div class="wrap">' + whoSwitch() +
       '<header class="hello"><div><p class="hello-hi">Hello</p><h1 tabindex="-1">' + esc(reg.firstName) + '</h1></div>' +
         '<a class="bibchip" href="#bib"><span>Bib</span><b>' + esc(bibNo(reg.bib)) + '</b></a></header>' +
-      '<p class="hello-q">' + (cw === 0 ? 'Training starts ' + esc(dayLabel(trainStart(s))) + '.' : cw === 9 ? 'You’re ready for race day.' : 'Ready for today’s run?') + '</p>' +
       (s.announcement ? '<section class="card note" aria-label="Announcement"><p class="caps eyebrow">From the organizer</p><p>' + esc(s.announcement) + '</p></section>' : '') +
       next +
-      '<section class="card ringcard" aria-label="Training progress">' + ring(pct, 'Training completed') +
-        '<ul class="ministats"><li><b>' + n + '</b><span>of ' + Core.TRAINING_TOTAL + ' workouts</span></li><li><b>' + wk + '</b><span>week of 8</span></li><li><b>' + earned + '</b><span>of ' + ms.length + ' rewards</span></li></ul></section>' +
-      countdownCard(s) +
-      '<a class="card trailcard" href="#training" data-act="see-trail"><span class="caps eyebrow">Your trail · Week ' + wk + '</span>' +
-        '<span class="mini-hearts" aria-hidden="true">' + wkNodes.map(function (x) { return '<i class="' + (x.done ? 'on' : '') + '">' + HEART + '</i>'; }).join('') + '<i class="flagdot">' + FLAG + '</i></span>' +
-        '<b>' + wkNodes.filter(function (x) { return x.done; }).length + ' of ' + wkNodes.length + ' hearts this week</b><span class="go">Open the trail' + ARROW + '</span></a>' +
+      '<ul class="statrow" aria-label="Progress"><li class="st-ring">' + ring(pct, 'Training completed') + '<span>' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts</span></li>' + race +
+        '<li><b>' + earned + '<small>/' + ms.length + '</small></b><span>rewards</span></li></ul>' +
+      '<a class="card trailcard" href="#training" data-act="see-trail"><span class="tc-text"><span class="caps eyebrow">Your trail · Week ' + wk + '</span>' +
+        '<b>' + wkNodes.filter(function (x) { return x.done; }).length + ' of ' + wkNodes.length + ' hearts this week</b></span>' +
+        '<span class="mini-hearts" aria-hidden="true">' + wkNodes.map(function (x) { return '<i class="' + (x.done ? 'on' : '') + '">' + HEART + '</i>'; }).join('') + '</span>' + ARROW + '</a>' +
       payPanel(reg) +
-      '<ul class="tiles">' + tile('#training', 'plan', 'Training', 'Trail and 8-week plan') + tile('#bib', 'bib', 'My bib', 'Bib ' + esc(bibNo(reg.bib))) + tile('#home', 'date', 'Event info', 'Details, race morning, FAQ') +
-        (s.chatLink ? tile(esc(s.chatLink), 'chat', 'Group chat', 'Talk with everyone running', true) : '') + '</ul>' +
+      (s.chatLink ? '<p class="chatrow"><a class="link" href="' + esc(s.chatLink) + '" target="_blank" rel="noopener">Open the group chat</a></p>' : '') +
       '</div></main>' + tabbar('me');
   }
-  var TW = 340, TSTEP = 72, TTOP = 222, TBOT = 116;
+  var TW = 340, TGAP = 48, TTOP = 30, TBOT = 34, TXS = [78, 170, 262];
   var REWARD_HINT = ['Any workout', 'All of week 1', '12 workouts', 'Log 1 mile', 'Log 2 miles', 'Log 3.1 miles', 'Both race-week runs'];
-  function trailXY(i, H) { return [Math.round(170 + 96 * Math.sin(i * 0.7 + 0.9)), H - TBOT - i * TSTEP]; }
+  var REWARD_AT = { 0: 0, 2: 1, 11: 2, 22: 6 };
+  function trailPoint(w, x, H) {
+    /* Each week is one row; rows alternate direction, so the path climbs in switchbacks. */
+    var r = w - 1, xs = r % 2 ? TXS.slice().reverse() : TXS;
+    return [xs[x - 1], H - TBOT - r * TGAP];
+  }
   function trailPath(pts, upto) {
-    var d = 'M' + pts[0][0] + ' ' + pts[0][1], i, p0, p1, p2, p3;
+    var d = 'M' + pts[0][0] + ' ' + pts[0][1], i, a, b, out;
     for (i = 0; i < Math.min(upto, pts.length - 1); i++) {
-      p0 = pts[Math.max(0, i - 1)]; p1 = pts[i]; p2 = pts[i + 1]; p3 = pts[Math.min(pts.length - 1, i + 2)];
-      d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0] + ' ' + p2[1];
+      a = pts[i]; b = pts[i + 1];
+      if (a[1] === b[1] || i === 0) { d += 'L' + b[0] + ' ' + b[1]; continue; }
+      out = a[0] > 170 ? 58 : -58;
+      d += 'C' + (a[0] + out) + ' ' + a[1] + ' ' + (b[0] + out) + ' ' + b[1] + ' ' + b[0] + ' ' + b[1];
     }
     return d;
   }
-  var REWARD_AT = { 0: 0, 2: 1, 11: 2, 6: 3, 12: 4, 18: 5, 22: 6 };
   function renderTrail(reg) {
-    var s = S.settings, t = loadT(reg), nodes = trailNodes(s, t), n = countDone(t), ms = milestones(t), cw = currentWeek(s), today = todayISO();
+    var s = S.settings, t = loadT(reg), nodes = trailNodes(s, t), ms = milestones(t), cw = currentWeek(s), today = todayISO();
     pullT(reg);
-    var H = TTOP + (nodes.length - 1) * TSTEP + TBOT, pts = [[170, H - 50]], i, pos = 0, html = '';
-    for (i = 0; i < nodes.length; i++) pts.push(trailXY(i, H));
-    pts.push([170, 150]);
+    var H = TTOP + 7 * TGAP + TBOT, pts = [[20, H - TBOT]], pos = 0, html = '', rows = '', w;
+    nodes.forEach(function (nd) { pts.push(trailPoint(nd.w, nd.x, H)); });
+    var flag = trailPoint(8, 3, H); pts.push(flag);
     while (pos < nodes.length && nodes[pos].done) pos++;
-    function pct(v, of) { return (v / of * 100).toFixed(2) + '%'; }
-    function side(x, body, cls) {
-      /* labels sit on whichever side of the heart has more room */
-      return '<span class="tl ' + cls + (x < 170 ? ' r' : ' l') + '" style="top:' + '{Y}' + ';' + (x < 170 ? 'left:calc(' + pct(x, TW) + ' + 32px)' : 'right:calc(' + pct(TW - x, TW) + ' + 32px)') + '">' + body + '</span>';
-    }
+    function pct(v) { return (v / TW * 100).toFixed(2) + '%'; }
     nodes.forEach(function (nd, i) {
-      var p = pts[i + 1], x = p[0], y = p[1] + 'px', state = nd.done ? 'on' : (i === pos ? 'now' : 'todo');
-      html += '<li><button type="button" class="tn ' + state + (S.just === nd.k ? ' just' : '') + '" id="t-' + nd.k + '" data-act="trail-open" data-k="' + nd.k + '" style="left:' + pct(x, TW) + ';top:' + y + '" aria-label="Week ' + nd.w + ', session ' + nd.x + ': ' + esc(nd.s.title) + (nd.date ? ', ' + esc(dayLabel(nd.date)) : '') + '. ' + (nd.done ? 'Completed' : i === pos ? 'Next up' : 'Not done yet') + '">' + HEART + '</button>';
-      var wkAt = nd.w < 8 ? 3 * (nd.w - 1) + 1 : 21;
-      if (i === wkAt) {
-        var got = nodes.filter(function (z) { return z.w === nd.w && z.done; }).length, tot = nd.w === 8 ? 2 : 3;
-        html += side(x, '<small>Week ' + nd.w + (nd.w === cw ? ' · now' : '') + '</small><b>' + WEEKS[nd.w - 1][0] + '</b><small>' + got + ' of ' + tot + ' done</small>', 'wk' + (nd.w === cw ? ' cur' : '')).replace('{Y}', y);
-      } else if (i in REWARD_AT) {
-        var m = ms[REWARD_AT[i]];
-        html += side(x, MEDAL + '<span><b>' + m[0].replace(' Complete', '') + '</b><small>' + (m[1] ? 'Earned' : REWARD_HINT[REWARD_AT[i]]) + '</small></span>', 'rw' + (m[1] ? ' on' : '')).replace('{Y}', y);
-      }
-      html += '</li>';
+      var p = pts[i + 1], state = nd.done ? 'on' : (i === pos ? 'now' : 'todo'), rw = i in REWARD_AT ? ms[REWARD_AT[i]] : null;
+      html += '<li><button type="button" class="tn ' + state + (S.just === nd.k ? ' just' : '') + '" id="t-' + nd.k + '" data-act="trail-open" data-k="' + nd.k + '" style="left:' + pct(p[0]) + ';top:' + p[1] + 'px" aria-label="Week ' + nd.w + ', session ' + nd.x + ': ' + esc(nd.s.title) + (nd.date ? ', ' + esc(dayLabel(nd.date)) : '') + '. ' + (nd.done ? 'Completed' : i === pos ? 'Next up' : 'Not done yet') + (rw ? '. Reward: ' + rw[0] : '') + '">' + HEART + (rw ? '<i class="rwdot' + (rw[1] ? ' on' : '') + '">' + STAR.replace('arch-star', 'rwstar') + '</i>' : '') + '</button></li>';
     });
-    var nx = nodes[pos], days = countParts(s), bar;
+    for (w = 1; w <= 8; w++) {
+      var got = nodes.filter(function (z) { return z.w === w && z.done; }).length, tot = w === 8 ? 2 : 3;
+      rows += '<span class="trow' + (w === cw ? ' cur' : '') + '" style="top:' + (H - TBOT - (w - 1) * TGAP - 24) + 'px">Week ' + w + ' · ' + WEEKS[w - 1][0] + (got ? ' · ' + got + '/' + tot : '') + '</span>';
+    }
+    var nx = nodes[pos], days = countParts(s), bar, earned = ms.filter(function (m) { return m[1]; }).length;
     if (nx) {
       bar = '<div class="trail-cta"><div><small>' + (nx.date === today ? 'Today' : 'Next heart') + ' · Week ' + nx.w + '</small><b>' + esc(nx.s.title) + '</b></div><button type="button" class="btn btn-gold" data-act="tick" data-k="' + nx.k + '">Mark complete</button></div>';
     } else {
       bar = '<div class="trail-cta"><div><small>All ' + nodes.length + ' hearts earned</small><b>See you at the start line.</b></div></div>';
     }
     app.innerHTML = previewStrip() + topbar() + '<main class="pp trailpage" id="main"><div class="wrap">' + whoSwitch() +
-      '<p class="caps eyebrow">' + (cw === 0 ? 'Starts ' + esc(dayLabel(trainStart(s))) : cw === 9 ? 'Plan complete' : 'Week ' + cw + ' of 8') + '</p><h1 tabindex="-1">Your trail</h1>' +
-      '<p class="lede-in">Every workout is a heart. Fill them on the way up to race day.</p>' + trainSeg('trail') +
+      '<div class="trailhead"><h1 tabindex="-1">Your trail</h1>' + trainSeg('trail') + '</div>' +
+      '<div class="trailmeta"><p class="raceline">' + FLAG + '<span><b>Race day</b> ' + (s.raceDay ? esc(dayLabel(s.raceDay)) : '') + (days && !days.over ? ' · ' + days.d + ' days' : '') + '</span></p>' +
+        '<button type="button" class="rewards" data-act="rewards">' + MEDAL + '<b>' + earned + '/' + ms.length + '</b><span class="sr"> rewards earned</span></button></div>' +
       '<div class="trail" style="height:' + H + 'px">' +
         '<svg viewBox="0 0 ' + TW + ' ' + H + '" aria-hidden="true" preserveAspectRatio="none"><path class="tp-all" d="' + trailPath(pts, pts.length) + '"/><path class="tp-done" d="' + trailPath(pts, pos) + '"/></svg>' +
-        '<div class="tfinish" style="top:150px"><i>' + FLAG + '</i></div>' +
-        '<div class="tfinish-card"><small>Finish line</small><b>Race day</b><span>' + (s.raceDay ? esc(dayLabel(s.raceDay)) + ' · ' : '') + esc(s.startTime) + ' · 3.1 miles</span>' + (days && !days.over ? '<em>' + days.d + ' days to go</em>' : '') + '</div>' +
+        rows +
+        '<div class="tfinish" style="left:' + pct(flag[0]) + ';top:' + flag[1] + 'px"><i>' + FLAG + '</i></div>' +
         '<ol class="tnodes">' + html + '</ol>' +
-        '<div class="tstart" style="top:' + (H - 50) + 'px"><i></i><span><b>Start</b>' + (trainStart(s) ? esc(dayLabel(trainStart(s))) : '') + '</span></div>' +
-      '</div>' + bar +
-      '</div></main>' + tabbar('training');
+        '<div class="tstart" style="left:' + pct(20) + ';top:' + (H - TBOT) + 'px"><i></i><span>Start</span></div>' +
+      '</div>' +
+      bar + '</div></main>' + tabbar('training');
     var how = S.trailScroll; S.trailScroll = ''; S.just = '';
-    if (how) {
-      var cur = app.querySelector('.tn.now') || app.querySelector('.tfinish-card');
-      if (cur && cur.scrollIntoView) setTimeout(function () { try { cur.scrollIntoView({ block: 'center', behavior: how === 'smooth' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); } catch (e) { cur.scrollIntoView(); } }, 60);
+    if (how === 'smooth') {
+      var cur = app.querySelector('.tn.now');
+      if (cur && cur.scrollIntoView) setTimeout(function () { try { cur.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) { /* stays where it is */ } }, 60);
     }
+  }
+  function rewardsDialog() {
+    var reg = me(); if (!reg) return;
+    var ms = milestones(loadT(reg));
+    dlg.innerHTML = '<div class="dlg-head"><h2>Rewards</h2><button class="dlg-x" data-act="close-dlg" aria-label="Close">×</button></div>' +
+      '<div class="dlg-body"><ul class="rwlist">' + ms.map(function (m, i) {
+        return '<li class="' + (m[1] ? 'on' : '') + '">' + MEDAL + '<span><b>' + m[0] + '</b><small>' + (m[1] ? 'Earned' : m[2]) + '</small></span></li>';
+      }).join('') + '</ul></div>';
+    openDlg();
   }
   function sessDialog(k) {
     var reg = me(); if (!reg || !/^w[1-8]s[1-3]$/.test(k)) return;
@@ -3230,18 +3306,18 @@ var Core = (function () {
     }
     var ms = milestones(t);
     app.innerHTML = previewStrip() + topbar() + '<main class="pp" id="main"><div class="wrap">' + whoSwitch() +
-      '<p class="caps eyebrow">' + (cw === 0 ? 'Starts ' + esc(dayLabel(trainStart(s))) : cw === 9 ? 'Plan complete' : 'Week ' + cw + ' of 8') + '</p><h1 tabindex="-1">Your 8-week plan</h1>' +
-      '<p class="lede-in">Three sessions a week with rest days between. Go by feel. It’s all optional.</p>' + (V2 ? trainSeg('plan') : '') +
+      (V2 ? '<div class="trailhead"><h1 tabindex="-1">Your plan</h1>' + trainSeg('plan') + '</div>' : '<p class="caps eyebrow">' + (cw === 0 ? 'Starts ' + esc(dayLabel(trainStart(s))) : cw === 9 ? 'Plan complete' : 'Week ' + cw + ' of 8') + '</p><h1 tabindex="-1">Your 8-week plan</h1>') +
+      (V2 ? '' : '<p class="lede-in">Three sessions a week with rest days between. Go by feel. It’s all optional.</p>') +
       '<fieldset class="levels-wrap"><legend class="caps">Training level</legend><div class="choices levels">' + Core.LEVELS.map(function (lv) {
         return '<label class="choice"><input type="radio" name="level" value="' + lv + '"' + (t.level === lv ? ' checked' : '') + '><span><b>' + LEVEL_INFO[lv].name + '</b><small>' + LEVEL_INFO[lv].blurb + '</small></span></label>';
       }).join('') + '</div><p class="hint">Switch any time.</p></fieldset>' +
-      '<section class="card prog" aria-label="Training progress">' + progressBar(pct, 'Training completed') + '<p class="prog-line"><b>' + pct + '%</b> ' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts</p></section>' +
+      (V2 ? '' : '<section class="card prog" aria-label="Training progress">' + progressBar(pct, 'Training completed') + '<p class="prog-line"><b>' + pct + '%</b> ' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts</p></section>') +
       '<details class="card fold"><summary>Before you start</summary><p>This plan is general guidance, not medical advice. If you have a health condition or haven’t exercised in a while, check with a doctor first. Stop if you feel chest pain, dizziness, faintness, or unusual shortness of breath, and get medical help.</p></details>' +
       html +
       '<details class="card fold"><summary>On rest days (optional)</summary><p>Five to ten easy minutes is plenty: calf and hip-flexor stretches, 10 bodyweight squats, 10 glute bridges, and a 20-second plank. Skip anything that hurts.</p></details>' +
-      '<section class="card" aria-label="Milestones"><h2>Milestones</h2><ul class="badges">' + ms.map(function (m) {
+      (V2 ? '' : '<section class="card" aria-label="Milestones"><h2>Milestones</h2><ul class="badges">' + ms.map(function (m) {
         return '<li class="badge' + (m[1] ? ' on' : '') + '">' + STAR.replace('arch-star', 'badge-star') + '<b>' + m[0] + '</b><span>' + (m[1] ? 'Earned' : m[2]) + '</span></li>';
-      }).join('') + '</ul></section>' +
+      }).join('') + '</ul></section>') +
       '</div></main>' + tabbar('training');
     S.just = '';
   }
@@ -3288,9 +3364,8 @@ var Core = (function () {
     }
     if (S.view === 'find') { S.errors = {}; }
     if (S.view === 'organizer') enterOrg();
-    if (V2 && S.view === 'training' && S.trainView !== 'plan') S.trailScroll = 'auto';
     render();
-    if (!S.trailScroll && !(V2 && S.view === 'training' && S.trainView !== 'plan')) window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
 
@@ -3439,7 +3514,7 @@ var Core = (function () {
     if (act === 'train-view') { S.trainView = t.getAttribute('data-v'); S.trailScroll = 'auto'; render(); if (S.trainView === 'plan') window.scrollTo(0, 0); return; }
     if (act === 'see-trail') { S.trainView = 'trail'; return; }
     if (act === 'plan-open') { var pk = t.getAttribute('data-k'); closeDlg(); S.trainView = 'plan'; S.openSess = pk; S.openWeeks[pk.charAt(1)] = true; render(); var tgt = document.getElementById('s-' + pk); if (tgt) tgt.scrollIntoView({ block: 'center' }); e.preventDefault(); return; }
-    if (act === 'accent') { var ac = t.getAttribute('data-a'); store.set('accent', ac); document.documentElement.setAttribute('data-accent', ac); return render(); }
+    if (act === 'rewards') return rewardsDialog();
     if (act === 'wk-open') { var ok = t.getAttribute('data-k'); S.openSess = S.openSess === ok ? '' : ok; S.cheer = 0; render(); var back = app.querySelector('[data-act="wk-open"][data-k="' + ok + '"]'); if (back) back.focus(); return; }
     if (act === 'see-wk') { var sk = t.getAttribute('data-k'); S.openSess = sk; S.openWeeks[sk.charAt(1)] = true; S.trainView = 'plan'; return; }
     if (act === 'gift-chip') {
