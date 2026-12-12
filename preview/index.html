@@ -1378,48 +1378,28 @@ html.v2 .arch-star { display: none; }
 html.v2 .hero-actions, html.v2 .hero-app .hero-actions { max-width: none; grid-template-columns: 1fr; }
 html.v2 .bibpage .bib, html.v2 .pp .bib { max-width: 380px; margin-left: auto; margin-right: auto; }
 @media (min-width: 700px) {
-  html.v2 .hero .wrap, html.v2 .explore .wrap-tiles, html.v2 .foot .wrap { max-width: 560px; }
-  html.v2 .hero, html.v2 .hero.hero-app { padding: 40px 0 10px !important; }
-  html.v2 .arch-logo { width: 196px; }
-  html.v2 .arch-title.art { max-width: 430px; margin: 10px auto 6px; }
-  html.v2 .arch-foot { font-size: 12.5px; }
-  html.v2 .hero-app .hero-tag { font-size: 15px; margin-top: 4px; }
-  html.v2 .chips3 { margin-top: 16px; gap: 10px; } html.v2 .chips3 li { padding: 12px 6px 10px; } html.v2 .chips3 b { font-size: 17px; } html.v2 .chips3 span { font-size: 12px; }
-  html.v2 .hero-app .hero-actions { margin-top: 14px; }
-  html.v2 .hero-actions .btn { min-height: 56px; font-size: 14px; }
-  html.v2 .hero-status { margin-top: 10px; font-size: 13.5px; }
-  html.v2 .explore { padding-top: 12px; }
-  html.v2 .explore .tiles { gap: 10px; }
-  html.v2 .explore .tile { min-height: 78px; } html.v2 .explore .tile b { font-size: 13.5px; } html.v2 .explore .tile svg { width: 22px; height: 22px; }
-  html.v2 .foot { padding: 8px 0 24px; text-align: center; }
-  html.v2 .pp { padding-top: 26px; }
-  html.v2 .flow { padding-top: 26px; }
-  html.v2 .done { padding-top: 26px; }
-  html.v2 .mine { margin-top: 14px; padding: 12px 16px; }
+  html.v2 .hero .wrap, html.v2 .explore .wrap-tiles, html.v2 .foot .wrap { max-width: 520px; }
+  html.v2 .hero, html.v2 .hero.hero-app { padding: 28px 0 8px !important; }
+  html.v2 .arch-title.art { max-width: 400px; margin-left: auto; margin-right: auto; }
+  html.v2 .explore .tile { min-height: 64px; }
+  html.v2 .foot { text-align: center; }
+  html.v2 .pp, html.v2 .flow, html.v2 .done { padding-top: 26px; }
 }
-/* wide screens (iPad on its side, laptops): event facts on the left, info tiles on the right, all in one view */
-@media (min-width: 960px) {
-  html.v2 .homepage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 48px; max-width: 1040px; margin: 0 auto; padding: 0 32px; min-height: calc(100vh - 70px); min-height: calc(100svh - 70px); background: radial-gradient(46% 60% at 50% 0%, var(--acc-soft), transparent 100%); }
-  html.v2 .homepage .hero, html.v2 .homepage .hero.hero-app { background: none !important; padding: 20px 0 !important; }
-  html.v2 .homepage .hero .wrap, html.v2 .homepage .explore .wrap-tiles { max-width: 480px; padding: 0; }
-  html.v2 .homepage .explore { padding: 20px 0; }
-  html.v2 .homepage .explore .tiles { gap: 12px; }
-  html.v2 .homepage .explore .tile { min-height: 104px; } html.v2 .homepage .explore .tile b { font-size: 14px; } html.v2 .homepage .explore .tile svg { width: 26px; height: 26px; }
-  html.v2 .arch-logo { width: 210px; }
-  html.v2 .foot { padding: 0 0 18px; }
-}
-/* amount fields: the dollar sign sits beside the number, not on top of it; neat round close button (December 11) */
-html.v2 .money > span { left: 16px; color: var(--acc); font-weight: 800; font-size: 20px; line-height: 1; }
-html.v2 .money .input { padding-left: 36px; min-height: 56px; font-size: 20px; font-weight: 700; letter-spacing: .01em; }
+/* amount fields: same lettering as every other field; the dollar sign sits to the left of the number, not on top of it (December 11) */
+html.v2 .money > span { left: 15px; color: var(--mut); font-weight: inherit; font-size: 16px; line-height: 1; }
+html.v2 .money .input { padding-left: 30px; }
 html.v2 dialog:focus { outline: none; }
-html.v2 .dlg-x { width: 40px; height: 40px; flex: 0 0 40px; margin: -4px -4px -4px 0; border-radius: 50%; background: rgba(255, 255, 255, .08); font-size: 22px; display: grid; place-items: center; padding: 0 0 2px; }
-html.v2 .dlg-x:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 /* sign-up donation choices: "Give $31" set in the same lettering as the other choices (December 11) */
 html.v2 .gifts .gift-main b { font: inherit; font-weight: 800; font-stretch: 112%; font-size: 15px; line-height: 1.15; letter-spacing: .1em; text-transform: uppercase; font-style: normal; }
 html.v2 .gifts .choice span, html.v2 .gifts .gift-main span, html.v2 .gifts .choice.quiet span { min-height: 60px; }
 html.v2 .gifts .choice b { font-size: 15px; }
 html.v2 .gifts .gift-main small { color: var(--acc); font-weight: 600; }
 html.v2 .gifts .gift-main input:checked + span small { color: var(--acc-ink); }
+/* landing-page logo: as large as the screen's height allows with everything still in one view (December 11) */
+html.v2 .arch-logo { width: 128px; width: clamp(104px, calc((100svh - var(--rest, 548px)) * 1.06), var(--logo-max, 190px)); max-width: 62%; }
+@media (max-height: 640px) { html.v2 .arch-logo { width: clamp(84px, calc((100svh - var(--rest, 548px)) * 1.06), 190px); } }
+@media (min-width: 700px) { html.v2 .arch-logo { --rest: 596px; --logo-max: 240px; } }
+html.v2 #app.tabbed .arch-logo { --logo-max: 128px; }
 
 </style>
 </head>
