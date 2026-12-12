@@ -1071,7 +1071,7 @@ html.v2 .btn-line, html.v2 .on-dark .btn-line, html.v2 .done .btn-line { backgro
 html.v2 .btn-line:hover, html.v2 .on-dark .btn-line:hover { background: rgb(var(--ov) / .08); }
 html.v2 .btn[disabled] { background: var(--dis-bg); color: var(--dis-ink); border-color: var(--dis-line); }
 html.v2 .btn-off, html.v2 .btn-off:hover { color: var(--ink); border-radius: 16px; }
-html.v2 .btn-in { color: #06140C; }
+html.v2 .btn-in { color: var(--page); }
 html.v2 .link, html.v2 .review .link { color: var(--acct); }
 html.v2 :focus-visible, html.v2 .on-dark :focus-visible, html.v2 .input:focus, html.v2 .select:focus, html.v2 .textarea:focus { outline-color: var(--accb); }
 
@@ -1439,6 +1439,12 @@ html.v2 #app.tabbed .arch-logo { --logo-max: 128px; }
 }
 html.v2 .course { padding-top: 12px; }
 html.v2 .done .code b, html.v2 .codebox b, html.v2 .bibfacts b.code { color: var(--acct); }
+html.v2 .dlg-head .no { color: var(--acct); }
+/* text the old look hard-coded as light-on-dark: use the named colours so it reads in both modes */
+html.v2 .org-head a, html.v2 .sync, html.v2 .tabs button, html.v2 .done .paynow .hint, html.v2 .factbar span, html.v2 .count-nums span { color: var(--mut); }
+html.v2 .org-head .org-links .link { color: var(--mut); }
+html.v2 .done .next li { border-bottom-color: var(--line-soft); }
+html.v2 .badge.on { background: var(--raise); color: var(--ink); }
 
 </style>
 </head>
