@@ -1342,7 +1342,8 @@ html.v2 .topbar-in.logo { justify-content: center; }
 /* ---------- nothing shows through the bars (December 11, second pass) ---------- */
 html.v2 .topbar { background: var(--page); backdrop-filter: none; -webkit-backdrop-filter: none; }
 html.v2 .tabbar { background: var(--bar); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
-html.v2 #app.tabbed::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(92px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--page) 0, var(--page) 78%, rgb(var(--page-rgb) / 0)); z-index: 35; pointer-events: none; }
+/* The backing runs 200px past the bottom edge as well: newer iPhone Safari draws the page under its floating address bar, and without this the page showed below the menu bar (December 12). */
+html.v2 #app.tabbed::after { content: ""; position: fixed; left: 0; right: 0; bottom: -200px; height: calc(292px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--page) 0, var(--page) calc(100% - 22px), rgb(var(--page-rgb) / 0)); z-index: 35; pointer-events: none; }
 html.v2 .tabbed { padding-bottom: 100px; }
 /* ---------- bib page ---------- */
 html.v2 .bibpage .trailhead { margin-bottom: 10px; }
@@ -1535,6 +1536,21 @@ html.v2 .p2-nextbtn .arrow { width: 16px; height: 16px; }
 html.v2 .lvl-dlg { margin: 0; padding: 0; border: 0; } html.v2 .lvl-dlg .choices { display: grid; gap: 8px; }
 @media (prefers-color-scheme: light) { html.v2 .p2-r.fin .p2-txt small { color: #1F7A46; } }
 @media (prefers-reduced-motion: reduce) { html.v2 .p2-caret { transition: none; } html.v2 .p2-r.just .p2-tick { animation: none; } }
+/* an open day comes to the top of the screen (under any top bar gap), with room below it to get there */
+html.v2 .p2-r { scroll-margin-top: 10px; }
+html.v2 .p2.has-open { min-height: 150svh; }
+/* ---------- rewards: the badge artwork, gold when earned and greyed until then (December 12) ---------- */
+html.v2 .dlg-body.rw { background: #000; color: #D2CDC3; padding-top: 12px; }
+html.v2 .rw-count { margin: 0 0 10px; text-align: center; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #E6C37E; }
+html.v2 .rw-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html.v2 .rw-grid li { display: grid; justify-items: center; gap: 2px; padding: 6px 6px 10px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .1); text-align: center; }
+html.v2 .rw-grid li:last-child:nth-child(odd) { grid-column: 1 / -1; } html.v2 .rw-grid li:last-child:nth-child(odd) img { width: 58%; }
+html.v2 .rw-grid img { display: block; width: 100%; height: auto; filter: grayscale(1) brightness(.5); opacity: .7; }
+html.v2 .rw-grid small { font-size: 11.5px; line-height: 1.3; color: #AFAAA1; }
+html.v2 .rw-grid li.on { border-color: #E6C37E; background: radial-gradient(90% 70% at 50% 30%, rgba(230, 195, 126, .12), transparent 70%); }
+html.v2 .rw-grid li.on img { filter: none; opacity: 1; }
+html.v2 .rw-grid li.on small { color: #E6C37E; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; }
+html.v2 .rw-foot { display: block; width: 100%; height: auto; margin: 14px 0 2px; }
 
 </style>
 </head>
@@ -3485,13 +3501,16 @@ var Core = (function () {
       if (el && el.scrollIntoView) setTimeout(function () { try { el.scrollIntoView({ block: how === 'smooth' ? 'nearest' : 'end', behavior: how === 'smooth' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); } catch (e) { /* stays where it is */ } }, 80);
     }
   }
+  /* Reward badges: the organizer's artwork, one tile per reward in the order milestones() lists them. Gold when earned, greyed until then. */
+  var RW_ART = ['img/rw-1.webp', 'img/rw-2.webp', 'img/rw-3.webp', 'img/rw-4.webp', 'img/rw-5.webp', 'img/rw-6.webp', 'img/rw-7.webp'];
   function rewardsDialog() {
     var reg = me(); if (!reg) return;
     var ms = milestones(loadT(reg));
+    var earned = ms.filter(function (m) { return m[1]; }).length;
     dlg.innerHTML = '<div class="dlg-head"><h2>Rewards</h2><button class="dlg-x" data-act="close-dlg" aria-label="Close">×</button></div>' +
-      '<div class="dlg-body"><ul class="rwlist">' + ms.map(function (m, i) {
-        return '<li class="' + (m[1] ? 'on' : '') + '">' + MEDAL + '<span><b>' + m[0] + '</b><small>' + (m[1] ? 'Earned' : m[2]) + '</small></span></li>';
-      }).join('') + '</ul></div>';
+      '<div class="dlg-body rw"><p class="rw-count">' + earned + ' of ' + ms.length + ' earned</p><ul class="rw-grid">' + ms.map(function (m, i) {
+        return '<li class="' + (m[1] ? 'on' : '') + '"><img src="' + RW_ART[i] + '" alt="' + m[0] + '" width="468" height="404" loading="lazy"><small>' + (m[1] ? 'Earned' : m[2]) + '</small></li>';
+      }).join('') + '</ul><img class="rw-foot" src="img/rw-foot.webp" alt="The Thirty-One Run" width="1368" height="70"></div>';
     openDlg();
   }
   function sessDialog(k) {
@@ -3648,7 +3667,7 @@ var Core = (function () {
           '<div class="rowbtns"><button type="button" class="btn ' + (rec ? 'btn-line' : 'btn-gold') + '" data-act="tick" data-k="' + k + '">' + (rec ? 'Undo completion' : 'Mark complete') + '</button></div></div>' : '') + '</li>';
     }
     for (x = 0; x < tot; x++) segs += '<i' + (x < dn ? ' class="on"' : '') + '></i>';
-    app.innerHTML = previewStrip() + topbar() + '<main class="pp p2" id="main"><div class="wrap">' + whoSwitch() +
+    app.innerHTML = previewStrip() + topbar() + '<main class="pp p2' + (S.openDay && +S.openDay.charAt(1) === sel ? ' has-open' : '') + '" id="main"><div class="wrap">' + whoSwitch() +
       '<div class="trailhead"><h1 tabindex="-1">Your plan</h1>' + trainSeg('plan') + '</div>' +
       '<p class="p2-meta"><button type="button" class="p2-level" data-act="plan-level">' + LEVEL_INFO[t.level].name + ' plan<small>Change</small></button><span>' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts done</span></p>' +
       '<section class="card p2-wk" aria-label="Week ' + sel + ' of the plan"><div class="p2-top"><div class="cal"><div class="cal-head">' +
@@ -3925,9 +3944,14 @@ var Core = (function () {
       return;
     }
     if (act === 'plan-day') {
-      var dk = t.getAttribute('data-k'); S.openDay = S.openDay === dk ? '' : dk;
-      S.cheer = 0; render(); var rowEl = document.getElementById('s-' + dk);
-      if (rowEl) { var rb = rowEl.querySelector('.p2-row'); if (rb) rb.focus({ preventScroll: true }); if (S.openDay) rowEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      var dk = t.getAttribute('data-k'), wasOpen = !!S.openDay;
+      S.openDay = S.openDay === dk ? '' : dk;
+      if (S.openDay && !wasOpen) S.dayBack = window.scrollY;
+      S.cheer = 0; render(); var rowEl = document.getElementById('s-' + dk), calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      if (rowEl) {
+        var rb = rowEl.querySelector('.p2-row'); if (rb) rb.focus({ preventScroll: true });
+        if (S.openDay) rowEl.scrollIntoView({ block: 'start', behavior: calm }); else window.scrollTo({ top: S.dayBack || 0, behavior: calm });
+      }
       return;
     }
     if (act === 'plan-info') return planInfo(t.getAttribute('data-k'));
