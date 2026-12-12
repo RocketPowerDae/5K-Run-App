@@ -1478,58 +1478,46 @@ html.v2.big #app.tabbed .arch-logo { --logo-max: 190px; width: 190px; }
 html.v2 .foot .foot-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 8px; }
 html.v2 .foot .foot-row a { grid-column: 2; }
 html.v2 .foot .credit { grid-column: 3; justify-self: end; text-align: right; font-size: 10px; line-height: 1.25; letter-spacing: .02em; color: var(--mut); }
-/* ---------- updated plan page (config plan2, preview): one week on screen at a time ---------- */
-html.v2 .p2 .trailhead { margin-bottom: 0; }
-html.v2 .p2-links { display: flex; justify-content: center; gap: 22px; margin: 8px 0 0; } html.v2 .p2-links .link { min-height: 36px; font-size: 12.5px; color: var(--mut); }
-html.v2 .p2 .levels-wrap { margin-top: 10px; }
-html.v2 .p2 .levels .choice span { min-height: 40px; padding: 6px 4px; }
-html.v2 .wkrail { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); position: relative; }
-html.v2 .wkrail::before { content: ""; position: absolute; left: 6.25%; right: 6.25%; top: 50%; border-top: 1px dashed var(--line); }
-html.v2 .wkrail li { display: grid; place-items: center; position: relative; }
-html.v2 .wkdot { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); color: var(--mut); font: 800 13px/1 var(--sans); font-stretch: 112%; }
-html.v2 .wkdot svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-html.v2 .wkdot.now { border-color: var(--accb); color: var(--acct); }
-html.v2 .wkdot.fin { background: var(--acc); border-color: var(--accb); color: var(--acc-ink); }
-html.v2 .wkdot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--accb); color: var(--ink); }
-html.v2 .wkdot.fin[aria-pressed="true"] { color: var(--acc-ink); }
-html.v2 .p2-week { margin-top: 11px; }
-html.v2 .p2-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-html.v2 .p2-head .caps { margin: 0; font-size: 10.5px; color: var(--acct); }
-html.v2 .p2-head h2 { margin: 3px 0 0; font-size: 23px; line-height: 1.05; text-transform: uppercase; }
-html.v2 .p2-msg { margin: 5px 0 0; font-size: 13px; line-height: 1.35; color: var(--soft); }
-html.v2 .gauge { flex: none; width: 92px; display: grid; justify-items: center; }
-html.v2 .gauge svg { display: block; width: 92px; height: 48px; grid-area: 1 / 1; }
-html.v2 .gauge line { stroke: rgb(var(--ov) / .22); stroke-width: 2.6; stroke-linecap: round; }
-html.v2 .gauge line.lit { stroke: var(--accb); }
-html.v2 .gauge b { grid-area: 1 / 1; align-self: end; font: 800 17px/1 var(--sans); font-stretch: 112%; color: var(--ink); }
-html.v2 .gauge b i { font-style: normal; font-size: 12px; color: var(--mut); }
-html.v2 .gauge small { font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); margin-top: 2px; }
-html.v2 .days { list-style: none; margin: 10px 0 0; padding: 5px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 18px; }
-html.v2 .day > * { position: relative; width: 100%; min-height: 51px; padding: 5px 0 3px; display: grid; justify-items: center; align-content: start; gap: 2px; border: 0; border-radius: 13px; background: transparent; color: var(--mut); font: inherit; }
-html.v2 .day small { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; }
-html.v2 .day b { font: 800 16px/1 var(--sans); font-stretch: 112%; color: var(--ph); }
-html.v2 .day i { width: 13px; height: 12px; display: grid; place-items: center; }
-html.v2 .day i svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-html.v2 .day.on b, html.v2 .day.fin b, html.v2 .day.race b { color: var(--ink); }
-html.v2 .day.on i::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accb); }
-html.v2 .day.fin i, html.v2 .day.race i { color: var(--acct); }
-html.v2 .day.on > *, html.v2 .day.fin > * { background: rgb(var(--ov) / .05); }
-html.v2 .day.today > * { background: var(--acc); color: var(--acc-ink); }
-html.v2 .day.today b, html.v2 .day.today i { color: var(--acc-ink); } html.v2 .day.today.on i::before { background: var(--acc-ink); }
-html.v2 .p2-hero { margin-top: 9px; padding: 12px 14px 13px; }
+/* ---------- updated plan page (config plan2, preview), second version: calendar, next workout, coming up ---------- */
+html.v2 .p2-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 0; font-size: 12.5px; color: var(--mut); }
+html.v2 .p2-level { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 800 11px/1 var(--sans); font-stretch: 112%; letter-spacing: .08em; text-transform: uppercase; }
+html.v2 .p2-level small { font: 500 11.5px/1 var(--sans); font-stretch: 100%; letter-spacing: 0; text-transform: none; color: var(--acct); text-decoration: underline; text-underline-offset: 2px; }
+html.v2 .cal { margin-top: 10px; padding: 10px 12px 10px; }
+html.v2 .cal-head { display: flex; align-items: center; justify-content: space-between; }
+html.v2 .cal-head h2 { margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; font-stretch: 112%; font-weight: 800; }
+html.v2 .cal-nav { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font: 400 22px/1 var(--sans); }
+html.v2 .cal-nav[disabled] { color: var(--dis-line); }
+html.v2 .cal-dow, html.v2 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
+html.v2 .cal-dow { margin-top: 2px; font-size: 10px; letter-spacing: .1em; color: var(--mut); }
+html.v2 .cal-grid { list-style: none; margin: 3px 0 0; padding: 0; row-gap: 2px; }
+html.v2 .cal-d { width: 33px; height: 33px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid transparent; background: transparent; color: var(--mut); font: 600 13px/1 var(--sans); }
+html.v2 .cal-d svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+html.v2 .cal-d.on { border-color: var(--accb); color: var(--ink); font-weight: 800; }
+html.v2 .cal-d.miss { border-color: var(--accb); border-style: dashed; color: var(--ink); font-weight: 800; }
+html.v2 .cal-d.fin, html.v2 .cal-d.race { background: var(--acc); border-color: var(--accb); color: var(--acc-ink); font-weight: 800; }
+html.v2 .cal-d.today { box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--ink); color: var(--ink); font-weight: 800; }
+html.v2 .cal .cal-d.today { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+html.v2 .cal-d.fin.today, html.v2 .cal-d.race.today { color: var(--acc-ink); }
+html.v2 .cal-key { display: flex; justify-content: center; gap: 16px; margin: 8px 0 0; font-size: 11px; color: var(--mut); }
+html.v2 .cal-key span { display: inline-flex; align-items: center; gap: 6px; }
+html.v2 .cal-key i { width: 11px; height: 11px; border-radius: 50%; display: grid; place-items: center; }
+html.v2 .cal-key .k-on { border: 1.5px solid var(--accb); } html.v2 .cal-key .k-fin { background: var(--acc); }
+html.v2 .cal-key .k-race { width: 13px; height: 13px; color: var(--acct); } html.v2 .cal-key .k-race svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+html.v2 .p2-hero { margin-top: 10px; padding: 14px 16px 15px; }
 html.v2 .p2-hero.hot h2 { font-size: 19px; }
-html.v2 .p2-hero.hot p:not(.eyebrow) { margin-top: 3px; font-size: 13px; line-height: 1.35; }
-html.v2 .p2-hero .rowbtns { margin-top: 10px; } html.v2 .p2-hero.hot .btn { min-height: 42px; }
+html.v2 .p2-hero.hot p:not(.eyebrow) { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+html.v2 .p2-hero .rowbtns { margin-top: 12px; } html.v2 .p2-hero.hot .btn { min-height: 42px; }
 html.v2 .p2-done { margin-top: 10px; display: grid; gap: 2px; border-color: var(--accb); }
 html.v2 .p2-done b { font: 800 17px/1.2 var(--sans); font-stretch: 112%; text-transform: uppercase; color: var(--acct); } html.v2 .p2-done span { color: var(--soft); font-size: 13.5px; }
-html.v2 .p2-list { list-style: none; margin: 8px 0 0; padding: 0 12px; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--panel); }
-html.v2 .p2-list .sess { grid-template-columns: 36px minmax(0, 1fr) auto; padding: 5px 0; }
-html.v2 .p2-list .tick { width: 36px; height: 36px; } html.v2 .p2-list .tick svg { width: 18px; height: 18px; }
-html.v2 .p2-list .tick-race { width: 36px; height: 36px; font-size: 14px; }
-html.v2 .p2-list .sess-main b { font-size: 14px; line-height: 1.2; } html.v2 .p2-list .sess-main span { font-size: 12.5px; }
-html.v2 .p2-list .sess-main em { font-style: normal; color: var(--good); font-weight: 600; }
-html.v2 .p2-list .link { min-height: 36px; font-size: 12.5px; }
-@media (prefers-color-scheme: light) { html.v2 .p2-list .sess-main em { color: #1F7A46; } }
+html.v2 .p2-h { margin: 22px 0 0; font-size: 11px; color: var(--mut); }
+html.v2 .p2-up { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+html.v2 .p2-card { width: 100%; display: grid; gap: 3px; padding: 13px 16px 14px; text-align: left; border-radius: 18px; border: 1px solid var(--line-soft); background: var(--panel); color: var(--ink); font: inherit; }
+html.v2 .p2-card .caps { font-size: 10px; color: var(--acct); }
+html.v2 .p2-card b { font: 800 15px/1.2 var(--sans); font-stretch: 112%; text-transform: uppercase; letter-spacing: .01em; }
+html.v2 .p2-card .p2-desc { font-size: 13px; line-height: 1.4; color: var(--soft); }
+html.v2 .p2-card.race { border-color: var(--accb); }
+html.v2 .p2-links { display: flex; justify-content: center; gap: 22px; margin: 14px 0 0; } html.v2 .p2-links .link { min-height: 36px; font-size: 12.5px; color: var(--mut); }
+html.v2 .lvl-dlg { margin: 0; padding: 0; border: 0; } html.v2 .lvl-dlg .choices { display: grid; gap: 8px; }
 
 </style>
 </head>
@@ -3589,77 +3577,80 @@ var Core = (function () {
     S.just = '';
   }
 
-  /* ---------- updated plan page (config plan2): one week on screen at a time ----------
-     Week picker (eight circles), the week's seven days, the next workout as the gold card, the week's other workouts as rows.
-     A workout opens in the same pop-up the trail uses; with plan2 that pop-up also holds the distance, time and notes fields. */
-  function weekDoneCount(t, w) { return [1, 2, 3].filter(function (x) { return !(w === 8 && x === 3) && t.done['w' + w + 's' + x]; }).length; }
-  function gauge(done, total) {
-    var ticks = '', n = 19, lit = total ? Math.round(done / total * n) : 0, i, a, c, sn;
-    for (i = 0; i < n; i++) {
-      a = Math.PI * (1 - i / (n - 1)); c = Math.cos(a); sn = Math.sin(a);
-      ticks += '<line class="' + (i < lit ? 'lit' : '') + '" x1="' + (50 + 31 * c).toFixed(1) + '" y1="' + (48 - 31 * sn).toFixed(1) + '" x2="' + (50 + 44 * c).toFixed(1) + '" y2="' + (48 - 44 * sn).toFixed(1) + '"/>';
+  /* ---------- updated plan page (config plan2), second version: a month calendar, the next workout, then what's coming ----------
+     Workout days are ringed in gold on the calendar and fill in when done; tapping one opens the workout pop-up, which with plan2
+     also holds the distance, time and notes fields. The level sits behind one small button so the page stays uncluttered. */
+  function planSessions(s, t) {
+    var all = [], w, x, ss;
+    for (w = 1; w <= 8; w++) for (x = 1; x <= 3; x++) {
+      if (w === 8 && x === 3) continue;
+      ss = sessionOf(t.level, w, x); all.push({ k: ss.key, w: w, x: x, s: ss, date: sessionDate(s, w, x), done: !!t.done[ss.key] });
     }
-    return '<div class="gauge" role="img" aria-label="' + done + ' of ' + total + ' workouts done this week"><svg viewBox="0 0 100 52" aria-hidden="true">' + ticks + '</svg><b>' + done + '<i>/' + total + '</i></b><small>done</small></div>';
+    return all;
   }
+  function monthAdd(ym, n) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n; return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); }
+  function planMonths(s) { var st = trainStart(s); return st && s.raceDay ? [st.slice(0, 7), s.raceDay.slice(0, 7)] : null; }
   function renderPlan2(reg) {
-    var s = S.settings, t = loadT(reg), cw = currentWeek(s), today = todayISO(), w, x, d, k;
+    var s = S.settings, t = loadT(reg), today = todayISO(), all = planSessions(s, t), nx = nextWorkout(t, s), n = countDone(t), byDate = {}, a, i;
     pullT(reg);
     var openK = S.openSess; S.openSess = '';
-    if (openK) S.planWeek = +openK.charAt(1);
-    var sel = S.planWeek >= 1 && S.planWeek <= 8 ? S.planWeek : Math.min(8, Math.max(1, cw)), total = sel === 8 ? 2 : 3, doneIn = weekDoneCount(t, sel);
-    var rail = '';
-    for (w = 1; w <= 8; w++) {
-      var tw = w === 8 ? 2 : 3, dw = weekDoneCount(t, w);
-      rail += '<li><button type="button" class="wkdot' + (dw >= tw ? ' fin' : '') + (w === cw ? ' now' : '') + '" data-act="plan-week" data-w="' + w + '" aria-pressed="' + (w === sel) + '" aria-label="Week ' + w + ', ' + WEEKS[w - 1][0] + ', ' + dw + ' of ' + tw + ' done' + (w === cw ? ', this week' : '') + '">' +
-        (dw >= tw ? CHECK : w === 8 ? FLAG : w) + '</button></li>';
-    }
-    var start = sessionDate(s, sel, 1), days = '';
-    if (start) {
-      var raceOff = sel === 8 && s.raceDay ? isoDiff(start, s.raceDay) : -1, nDays = raceOff > 6 && raceOff < 9 ? raceOff + 1 : 7, byOff = { 0: 1, 2: 2, 5: 3 };
-      for (d = 0; d < nDays; d++) {
-        var iso = isoAdd(start, d), sn = byOff[d], isRace = d === raceOff, m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-        k = sn && !(sel === 8 && sn === 3) ? 'w' + sel + 's' + sn : '';
-        var face = '<small>' + DOW[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] + '</small><b>' + (+m[3]) + '</b><i aria-hidden="true">' + (isRace ? FLAG : k && t.done[k] ? CHECK : '') + '</i>';
-        var cls = 'day' + (iso === today ? ' today' : '') + (isRace ? ' race' : k ? (t.done[k] ? ' fin' : ' on') : '');
-        days += '<li class="' + cls + '">' + (k ? '<button type="button" data-act="trail-open" data-k="' + k + '">' + face + '<span class="sr">: ' + esc(sessionOf(t.level, sel, sn).title) + (t.done[k] ? ', completed' : '') + '</span></button>'
-          : '<span>' + face + '<span class="sr">' + (isRace ? ': race day' : ': rest day') + '</span></span>') + '</li>';
+    all.forEach(function (q) { if (q.date) byDate[q.date] = q; });
+    var cur = null, after = [];
+    all.forEach(function (q) { if (nx && q.k === nx.s.key) cur = q; else if (cur && !q.done && after.length < 3) after.push(q); });
+    var range = planMonths(s), cal = '';
+    if (range) {
+      var opened = openK ? all.filter(function (q) { return q.k === openK; })[0] : null;
+      if (opened && opened.date) S.planMonth = opened.date.slice(0, 7);
+      var ym = S.planMonth || (cur && cur.date ? cur.date : today).slice(0, 7);
+      if (ym < range[0]) ym = range[0]; if (ym > range[1]) ym = range[1];
+      S.planMonth = ym;
+      var y = +ym.slice(0, 4), mo = +ym.slice(5, 7) - 1, lead = new Date(Date.UTC(y, mo, 1)).getUTCDay(), len = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), cells = '', d;
+      for (i = 0; i < lead; i++) cells += '<li aria-hidden="true"></li>';
+      for (d = 1; d <= len; d++) {
+        var iso = ym + '-' + (d < 10 ? '0' : '') + d; a = byDate[iso];
+        var isT = iso === today ? ' today' : '';
+        if (iso === s.raceDay) cells += '<li><span class="cal-d race' + isT + '">' + FLAG + '<span class="sr">' + d + ': race day</span></span></li>';
+        else if (a) cells += '<li><button type="button" class="cal-d ' + (a.done ? 'fin' : iso < today ? 'miss' : 'on') + isT + '" data-act="trail-open" data-k="' + a.k + '">' + d + '<span class="sr">: ' + esc(a.s.title) + (a.done ? ', completed' : iso < today ? ', not done yet' : '') + (isT ? ', today' : '') + '</span></button></li>';
+        else cells += '<li><span class="cal-d' + isT + '">' + d + (isT ? '<span class="sr">: today</span>' : '') + '</span></li>';
       }
+      cal = '<section class="card cal" aria-label="Training calendar"><div class="cal-head">' +
+        '<button type="button" class="cal-nav" data-act="plan-month" data-m="-1" aria-label="Previous month"' + (ym <= range[0] ? ' disabled' : '') + '>‹</button>' +
+        '<h2 aria-live="polite">' + MONTHS[mo] + ' ' + y + '</h2>' +
+        '<button type="button" class="cal-nav" data-act="plan-month" data-m="1" aria-label="Next month"' + (ym >= range[1] ? ' disabled' : '') + '>›</button></div>' +
+        '<div class="cal-dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>' +
+        '<ul class="cal-grid">' + cells + '</ul>' +
+        '<p class="cal-key" aria-hidden="true"><span><i class="k-on"></i>Workout</span><span><i class="k-fin"></i>Done</span><span><i class="k-race">' + FLAG + '</i>Race day</span></p></section>';
     }
-    var nextK = '', list = '', hero = '';
-    for (x = 1; x <= total; x++) if (!t.done['w' + sel + 's' + x]) { nextK = 'w' + sel + 's' + x; break; }
-    for (x = 1; x <= 3; x++) {
-      if (sel === 8 && x === 3) {
-        list += '<li class="sess race"><span class="tick-race" aria-hidden="true">31</span><div class="sess-main"><b>Race day: Mariah’s Birthday 5K</b><span>' + (s.raceDay ? esc(dayLabel(s.raceDay)) + ' · ' : '') + '3.1 miles</span></div></li>';
-        continue;
-      }
-      var ss = sessionOf(t.level, sel, x), date = sessionDate(s, sel, x), rec = t.done[ss.key];
-      k = ss.key;
-      if (k === nextK) {
-        hero = '<section class="card next-up hot p2-hero" aria-label="Next workout this week"><p class="caps eyebrow">' + (date === today ? 'Today' : date && date < today ? 'Still to do' : 'Next up') + (date ? ' · ' + esc(dayLabel(date)) : '') + '</p>' +
-          '<h2>' + esc(ss.title) + '</h2><p>' + esc(ss.amount) + ' · ' + esc(LEVEL_INFO[t.level].name) + ' plan</p>' +
-          '<div class="rowbtns"><button type="button" class="btn btn-gold" data-act="tick" data-k="' + k + '">Mark complete</button><button type="button" class="btn btn-line" data-act="trail-open" data-k="' + k + '">See workout</button></div></section>';
-        continue;
-      }
-      list += '<li class="sess ' + (rec ? 'fin' : 'up') + (S.just === k ? ' just' : '') + '" id="s-' + k + '">' +
-        '<button type="button" class="tick" data-act="tick" data-k="' + k + '" aria-pressed="' + (rec ? 'true' : 'false') + '" aria-label="' + (rec ? 'Completed: ' : 'Mark complete: ') + 'week ' + sel + ', session ' + x + ', ' + esc(ss.title) + '">' + CHECK + '</button>' +
-        '<div class="sess-main"><b>' + esc(ss.title) + '</b><span>' + (date ? esc(dayLabel(date)) + ' · ' : '') + (rec ? '<em>Completed</em>' : esc(ss.amount)) + '</span></div>' +
-        '<button type="button" class="link" data-act="trail-open" data-k="' + k + '" aria-label="Details for week ' + sel + ', session ' + x + '">Details</button></li>';
+    var hero;
+    if (cur) {
+      hero = '<section class="card next-up hot p2-hero" aria-label="Next workout"><p class="caps eyebrow">' + (cur.date === today ? 'Today' : cur.date && cur.date < today ? 'Still to do' : 'Next up') + (cur.date ? ' · ' + esc(dayLabel(cur.date)) : '') + '</p>' +
+        '<h2>' + esc(cur.s.title) + '</h2><p>' + esc(cur.s.main) + '</p>' +
+        '<div class="rowbtns"><button type="button" class="btn btn-gold" data-act="tick" data-k="' + cur.k + '">Mark complete</button><button type="button" class="btn btn-line" data-act="trail-open" data-k="' + cur.k + '">See workout</button></div></section>';
+    } else {
+      hero = '<section class="card p2-done"><b>' + (n >= Core.TRAINING_TOTAL ? 'Every workout done.' : 'Training is complete.') + '</b><span>See you at the start line.</span></section>';
     }
-    if (!nextK) hero = '<section class="card p2-done"' + (S.cheer === sel ? ' role="status"' : '') + '><b>Week ' + sel + ' complete.</b><span>' + (sel < 8 ? 'Well done. Next: week ' + (sel + 1) + ', ' + WEEKS[sel][0] + '.' : 'Well done. See you at the start line.') + '</span></section>';
+    var up = after.map(function (q) {
+      return '<li><button type="button" class="p2-card" data-act="trail-open" data-k="' + q.k + '"><span class="caps">' + (q.date ? esc(dayLabel(q.date)) + ' · ' : '') + 'Week ' + q.w + '</span><b>' + esc(q.s.title) + '</b><span class="p2-desc">' + esc(q.s.main) + '</span></button></li>';
+    }).join('');
+    if (cur && after.length < 3 && s.raceDay) up += '<li><div class="p2-card race"><span class="caps">' + esc(dayLabel(s.raceDay)) + ' · Race day</span><b>Mariah’s Birthday 5K</b><span class="p2-desc">3.1 miles. Run, jog, or walk.</span></div></li>';
     app.innerHTML = previewStrip() + topbar() + '<main class="pp p2" id="main"><div class="wrap">' + whoSwitch() +
       '<div class="trailhead"><h1 tabindex="-1">Your plan</h1>' + trainSeg('plan') + '</div>' +
-      '<fieldset class="levels-wrap"><legend class="sr">Training level</legend><div class="choices levels">' + Core.LEVELS.map(function (lv) {
-        return '<label class="choice"><input type="radio" name="level" value="' + lv + '"' + (t.level === lv ? ' checked' : '') + '><span><b>' + LEVEL_INFO[lv].name + '</b><small>' + LEVEL_INFO[lv].blurb + '</small></span></label>';
-      }).join('') + '</div></fieldset>' +
-      '<nav aria-label="Weeks of the plan"><ol class="wkrail">' + rail + '</ol></nav>' +
-      '<section class="p2-week" aria-label="Week ' + sel + '"><div class="p2-head"><div><p class="caps">Week ' + sel + ' of 8' + (sel === cw ? ' · This week' : '') + '</p><h2>' + WEEKS[sel - 1][0] + '</h2>' +
-        '<p class="p2-msg">' + WEEKS[sel - 1][1] + '</p></div>' + gauge(doneIn, total) + '</div>' +
-      (days ? '<ol class="days" aria-label="Days of week ' + sel + '">' + days + '</ol>' : '') + hero +
-      (list ? '<ul class="sessions p2-list">' + list + '</ul>' : '') + '</section>' +
+      '<p class="p2-meta"><button type="button" class="p2-level" data-act="plan-level">' + LEVEL_INFO[t.level].name + ' plan<small>Change</small></button><span>' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts done</span></p>' +
+      cal + hero +
+      (up ? '<h2 class="caps p2-h">Coming up</h2><ul class="p2-up">' + up + '</ul>' : '') +
       '<p class="p2-links"><button type="button" class="link" data-act="plan-info" data-k="start">Before you start</button><button type="button" class="link" data-act="plan-info" data-k="rest">On rest days</button></p>' +
       '</div></main>' + tabbar('training');
     S.just = '';
     if (openK) sessDialog(openK);
+  }
+  function levelDialog() {
+    var reg = me(); if (!reg) return;
+    var t = loadT(reg);
+    dlg.innerHTML = '<div class="dlg-head"><h2>Training level</h2><button class="dlg-x" data-act="close-dlg" aria-label="Close">×</button></div>' +
+      '<div class="dlg-body"><fieldset class="lvl-dlg"><legend class="sr">Training level</legend><div class="choices">' + Core.LEVELS.map(function (lv) {
+        return '<label class="choice"><input type="radio" name="level" value="' + lv + '"' + (t.level === lv ? ' checked' : '') + '><span><b>' + LEVEL_INFO[lv].name + '</b><small>' + LEVEL_INFO[lv].blurb + '</small></span></label>';
+      }).join('') + '</div><p class="hint">Switch any time.</p></fieldset></div>';
+    openDlg();
   }
   function planInfo(key) {
     var c = key === 'rest'
@@ -3724,7 +3715,7 @@ var Core = (function () {
     if (S.view === 'find') { S.errors = {}; }
     if (S.view === 'organizer') enterOrg();
     /* Training opens on the plan unless the trail was asked for. */
-    if (S.view === 'training' && prev !== 'training') { if (!S.keepTrail && !S.openSess) S.trainView = 'plan'; if (!S.openSess) S.planWeek = 0; if (S.trainView === 'trail') S.trailScroll = 'auto'; S.keepTrail = false; }
+    if (S.view === 'training' && prev !== 'training') { if (!S.keepTrail && !S.openSess) S.trainView = 'plan'; if (!S.openSess) S.planMonth = ''; if (S.trainView === 'trail') S.trailScroll = 'auto'; S.keepTrail = false; }
     render();
     window.scrollTo(0, 0);
   }
@@ -3783,7 +3774,7 @@ var Core = (function () {
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.id === 'who') { S.who = +t.value || 0; store.set('who', S.who); return render(); }
-    if (t.name === 'level' && me()) { var tl = loadT(me()); tl.level = t.value; saveT(me(), tl); render(); var again0 = app.querySelector('input[name="level"]:checked'); if (again0) again0.focus(); return; }
+    if (t.name === 'level' && me()) { var tl = loadT(me()); tl.level = t.value; saveT(me(), tl); var inDlg = dlg.contains(t); if (inDlg) closeDlg(); render(); var again0 = app.querySelector(inDlg ? '.p2-level' : 'input[name="level"]:checked'); if (again0) again0.focus(); return; }
     if (t.getAttribute && t.getAttribute('data-metric') && me()) {
       var tm = loadT(me()), mk = t.getAttribute('data-k'), val = Core.money(t.value);
       if (tm.done[mk]) {
@@ -3894,7 +3885,8 @@ var Core = (function () {
     if (act === 'see-trail') { S.trainView = 'trail'; S.keepTrail = true; return; }
     if (act === 'plan-open') { var pk = t.getAttribute('data-k'); closeDlg(); S.trainView = 'plan'; S.openSess = pk; S.openWeeks[pk.charAt(1)] = true; render(); var tgt = document.getElementById('s-' + pk); if (tgt) tgt.scrollIntoView({ block: 'center' }); e.preventDefault(); return; }
     if (act === 'rewards') return rewardsDialog();
-    if (act === 'plan-week') { var pw = +t.getAttribute('data-w'); S.planWeek = pw; S.cheer = 0; render(); var dot = app.querySelector('.wkdot[data-w="' + pw + '"]'); if (dot) dot.focus(); return; }
+    if (act === 'plan-month') { var pm = t.getAttribute('data-m'); S.planMonth = monthAdd(S.planMonth, +pm); render(); var nav = app.querySelector('.cal-nav[data-m="' + pm + '"]'); if (nav && nav.disabled) nav = app.querySelector('.cal-nav:not([disabled])'); if (nav) nav.focus(); return; }
+    if (act === 'plan-level') return levelDialog();
     if (act === 'plan-info') return planInfo(t.getAttribute('data-k'));
     if (act === 'wk-open') { var ok = t.getAttribute('data-k'); S.openSess = S.openSess === ok ? '' : ok; S.cheer = 0; render(); var back = app.querySelector('[data-act="wk-open"][data-k="' + ok + '"]'); if (back) back.focus(); return; }
     if (act === 'see-wk') { var sk = t.getAttribute('data-k'); S.openSess = sk; S.openWeeks[sk.charAt(1)] = true; S.trainView = 'plan'; return; }
