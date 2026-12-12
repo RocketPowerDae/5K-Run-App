@@ -1458,6 +1458,14 @@ html.v2 .tn .hrt { width: 26px; height: 26px; }
 html.v2 .tfinish i { width: 34px; height: 34px; }
 html.v2 .tfinish svg { width: 17px; height: 17px; }
 html.v2 .tn.now::before { inset: 3px; }
+/* ---------- bigger logo on iPad and Mac (December 12) ---------- */
+@media (min-width: 700px) {
+  html.v2 .arch-logo { --logo-max: 280px; width: clamp(140px, calc((100svh - var(--rest, 596px)) * 1.06), var(--logo-max)); }
+  html.v2 #app.tabbed .arch-logo { --logo-max: 190px; width: 190px; }
+  html.v2 .topbar-in.logo { min-height: 80px; } html.v2 .brand-logo { height: 64px; }
+  html.v2 .sheet-top.logo { padding: 10px 30px 8px; } html.v2 .sheet-logo { height: 68px; }
+}
+@media (min-width: 700px) and (max-height: 640px) { html.v2 .arch-logo { width: clamp(110px, calc((100svh - var(--rest, 596px)) * 1.06), var(--logo-max)); } }
 
 </style>
 </head>
