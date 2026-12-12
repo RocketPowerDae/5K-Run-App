@@ -1552,6 +1552,8 @@ html.v2 .rw-grid li.on small { color: #E6C37E; font-weight: 700; letter-spacing:
 html.v2 .rw-foot { display: block; width: 100%; height: auto; margin: 14px 0 2px; }
 /* more room between the course map and the tiles under it (December 12) */
 html.v2 .course + .explore { padding-top: 20px; }
+/* dashboard: the same 14px between every block (December 12) */
+html.v2 .home2 .hello + .card, html.v2 .home2 .card, html.v2 .home2 .statrow, html.v2 .home2 .paynow { margin-top: 14px; }
 
 </style>
 </head>
@@ -3424,7 +3426,7 @@ var Core = (function () {
     if (nx) {
       next = '<section class="card next-up hot" aria-label="Next workout"><p class="caps eyebrow">' + (cw === 0 ? 'Training starts ' + esc(dayLabel(trainStart(s))) : 'Next up · Week ' + nx.w) + '</p>' +
         '<h2>' + esc(nx.s.title) + '</h2><p>' + esc(nx.s.amount) + (sessionDate(s, nx.w, nx.n) ? ' · ' + esc(dayLabel(sessionDate(s, nx.w, nx.n))) : '') + ' · ' + esc(LEVEL_INFO[t.level].name) + ' plan</p>' +
-        '<div class="rowbtns"><button type="button" class="btn" data-act="tick" data-k="' + nx.s.key + '">Mark complete</button><a class="btn btn-line" href="#training" data-act="see-wk" data-k="' + nx.s.key + '">See workout</a></div></section>';
+        '<div class="rowbtns"><a class="btn btn-line" href="#training" data-act="see-wk" data-k="' + nx.s.key + '">See workout</a><button type="button" class="btn" data-act="tick" data-k="' + nx.s.key + '">Mark complete</button></div></section>';
     } else {
       next = '<section class="card next-up hot" aria-label="Next workout"><p class="caps eyebrow">Training</p><h2>' + (cw === 9 ? 'The plan is complete' : 'Every workout is done') + '</h2><p>' + (cw === 9 ? 'Thanks for getting ready with us.' : 'All that’s left is race day.') + '</p></section>';
     }
@@ -3767,10 +3769,16 @@ var Core = (function () {
     var a = document.activeElement;
     return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !/^(radio|checkbox|button|submit)$/.test(a.type)));
   }
+  /* Only after typing. Newer iPhone Safari also resizes the visible area while the page is being scrolled (its address bar shrinks),
+     and running this then pulled short pages such as the trail back to the top (December 12). */
+  var kbUsed = false;
+  document.addEventListener('focusin', function () { if (typing()) kbUsed = true; }, true);
   function settle() {
+    if (!kbUsed) return;
     clearTimeout(settleT);
     settleT = setTimeout(function () {
       if (typing() || dlg.open) return;
+      kbUsed = false;
       var doc = document.documentElement, max = Math.max(0, doc.scrollHeight - window.innerHeight), y = window.pageYOffset || 0;
       var vv = window.visualViewport, shifted = !!vv && vv.offsetTop > 1;
       var to = doc.scrollHeight <= window.innerHeight + 8 ? 0 : Math.min(y, max);
