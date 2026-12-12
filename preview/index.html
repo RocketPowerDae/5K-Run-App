@@ -1529,8 +1529,8 @@ html.v2 .p2-more .sess-dl { margin: 0; } html.v2 .p2-more .sess-dl dd { font-siz
 html.v2 .p2-more .sess-dl div:first-child { border-top: 0; padding-top: 2px; }
 html.v2 .p2-more .field { margin-top: 10px; } html.v2 .p2-more .textarea { min-height: 64px; }
 html.v2 .p2-more .rowbtns { margin-top: 12px; } html.v2 .p2-more .btn { flex: 1; min-height: 44px; }
-html.v2 .p2-links { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 14px 0 0; } html.v2 .p2-links .link { min-height: 36px; font-size: 12.5px; color: var(--mut); }
-html.v2 .p2-nextbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--acc); color: var(--acc-ink); font: 800 11.5px/1 var(--sans); font-stretch: 112%; letter-spacing: .08em; text-transform: uppercase; }
+html.v2 .p2-links { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 14px 0 0; } html.v2 .p2-links .link { min-height: 36px; font-size: 12.5px; color: var(--mut); white-space: nowrap; }
+html.v2 .p2-nextbtn { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--acc); color: var(--acc-ink); font: 800 11.5px/1 var(--sans); font-stretch: 112%; letter-spacing: .08em; text-transform: uppercase; }
 html.v2 .p2-nextbtn .arrow { width: 16px; height: 16px; }
 html.v2 .lvl-dlg { margin: 0; padding: 0; border: 0; } html.v2 .lvl-dlg .choices { display: grid; gap: 8px; }
 @media (prefers-color-scheme: light) { html.v2 .p2-r.fin .p2-txt small { color: #1F7A46; } }
@@ -3660,7 +3660,7 @@ var Core = (function () {
         (S.cheer === sel ? '<p class="p2-cheer" role="status">Week ' + sel + ' complete. Well done.</p>' : '') + '</div>' +
       '<ul class="p2-rows">' + rows + '</ul></section>' +
       '<p class="p2-links"><button type="button" class="link" data-act="plan-info" data-k="start">Before you start</button><button type="button" class="link" data-act="plan-info" data-k="rest">On rest days</button>' +
-        (sel < 8 ? '<button type="button" class="p2-nextbtn" data-act="plan-nextweek">Next up: Week ' + (sel + 1) + ARROW + '</button>' : '') + '</p>' +
+        (sel < 8 ? '<button type="button" class="p2-nextbtn" data-act="plan-nextweek" aria-label="Next up: week ' + (sel + 1) + '">Next up' + ARROW + '</button>' : '') + '</p>' +
       '</div></main>' + tabbar('training');
     S.just = '';
   }
