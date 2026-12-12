@@ -1453,6 +1453,11 @@ html.v2 .trail { max-width: none; }
 html.v2 .bibpage .bib, html.v2 .pp .bib { max-width: none; }
 html.v2 .done .bib { max-width: min(83%, 432px); }
 html.v2 .tabbar { max-width: 520px; }
+/* trail: smaller stars and flag so each week's label sits clear of the row above and its own row (December 12) */
+html.v2 .tn .hrt { width: 26px; height: 26px; }
+html.v2 .tfinish i { width: 34px; height: 34px; }
+html.v2 .tfinish svg { width: 17px; height: 17px; }
+html.v2 .tn.now::before { inset: 3px; }
 
 </style>
 </head>
@@ -3333,7 +3338,7 @@ var Core = (function () {
       (s.chatLink ? '<p class="chatrow"><a class="link" href="' + esc(s.chatLink) + '" target="_blank" rel="noopener">Open the group chat</a></p>' : '') +
       '</div></main>' + tabbar('me');
   }
-  var TW = 340, TGAP = 46, TTOP = 42, TBOT = 32, TXS = [78, 170, 262];   /* TTOP leaves room between the bar above and the week 8 label */
+  var TW = 340, TGAP = 49, TTOP = 38, TBOT = 32, TXS = [78, 170, 262];   /* TTOP leaves room between the bar above and the week 8 label */
   var REWARD_HINT = ['Any workout', 'All of week 1', '12 workouts', 'Log 1 mile', 'Log 2 miles', 'Log 3.1 miles', 'Both race-week runs'];
   function trailPoint(w, x, H) {
     /* Each week is one row; rows alternate direction, so the path climbs in switchbacks. */
@@ -3364,7 +3369,7 @@ var Core = (function () {
     });
     for (w = 1; w <= 8; w++) {
       var got = nodes.filter(function (z) { return z.w === w && z.done; }).length, tot = w === 8 ? 2 : 3;
-      rows += '<span class="trow' + (w === cw ? ' cur' : '') + '" style="top:' + (H - TBOT - (w - 1) * TGAP - 24) + 'px">Week ' + w + ' · ' + WEEKS[w - 1][0] + (got ? ' · ' + got + '/' + tot : '') + '</span>';
+      rows += '<span class="trow' + (w === cw ? ' cur' : '') + '" style="top:' + (H - TBOT - (w - 1) * TGAP - Math.round(TGAP / 2)) + 'px">Week ' + w + ' · ' + WEEKS[w - 1][0] + (got ? ' · ' + got + '/' + tot : '') + '</span>';
     }
     var nx = nodes[pos], days = countParts(s), bar, earned = ms.filter(function (m) { return m[1]; }).length;
     if (nx) {
