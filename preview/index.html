@@ -1482,27 +1482,23 @@ html.v2 .foot .credit { grid-column: 3; justify-self: end; text-align: right; fo
 html.v2 .p2-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 0; font-size: 12.5px; color: var(--mut); }
 html.v2 .p2-level { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 800 11px/1 var(--sans); font-stretch: 112%; letter-spacing: .08em; text-transform: uppercase; }
 html.v2 .p2-level small { font: 500 11.5px/1 var(--sans); font-stretch: 100%; letter-spacing: 0; text-transform: none; color: var(--acct); text-decoration: underline; text-underline-offset: 2px; }
-html.v2 .cal { margin-top: 10px; padding: 10px 12px 10px; }
-html.v2 .cal-head { display: flex; align-items: center; justify-content: space-between; }
-html.v2 .cal-head h2 { margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; font-stretch: 112%; font-weight: 800; }
-html.v2 .cal-nav { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font: 400 22px/1 var(--sans); }
-html.v2 .cal-nav[disabled] { color: var(--dis-line); }
-html.v2 .cal-dow, html.v2 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
-html.v2 .cal-dow { margin-top: 2px; font-size: 10px; letter-spacing: .1em; color: var(--mut); }
-html.v2 .cal-grid { list-style: none; margin: 3px 0 0; padding: 0; row-gap: 2px; }
-html.v2 .cal-d { width: 33px; height: 33px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid transparent; background: transparent; color: var(--mut); font: 600 13px/1 var(--sans); }
+html.v2 .cal { margin-top: 10px; padding: 10px 8px 10px; touch-action: pan-y; }
+html.v2 .cal-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+html.v2 .cal-title { text-align: center; }
+html.v2 .cal-title h2 { margin: 0; font-size: 16px; line-height: 1.1; text-transform: uppercase; letter-spacing: .04em; font-stretch: 112%; font-weight: 800; }
+html.v2 .cal-title .caps { margin: 3px 0 0; font-size: 10px; color: var(--acct); }
+html.v2 .cal-nav { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line-soft); border-radius: 50%; background: transparent; color: var(--ink); font: 400 22px/1 var(--sans); padding: 0 0 3px; }
+html.v2 .cal-nav[disabled] { color: var(--dis-line); border-color: transparent; }
+html.v2 .cal-week { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+html.v2 .cal-day { width: 100%; min-height: 62px; padding: 4px 0; display: grid; justify-items: center; align-content: start; gap: 6px; border: 0; border-radius: 12px; background: transparent; color: var(--mut); font: inherit; }
+html.v2 .cal-day small { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; }
+html.v2 .cal-d { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid transparent; background: transparent; color: var(--mut); font: 600 13.5px/1 var(--sans); }
 html.v2 .cal-d svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 html.v2 .cal-d.on { border-color: var(--accb); color: var(--ink); font-weight: 800; }
 html.v2 .cal-d.miss { border-color: var(--accb); border-style: dashed; color: var(--ink); font-weight: 800; }
 html.v2 .cal-d.fin, html.v2 .cal-d.race { background: var(--acc); border-color: var(--accb); color: var(--acc-ink); font-weight: 800; }
-html.v2 .cal-d.today { box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--ink); color: var(--ink); font-weight: 800; }
-html.v2 .cal .cal-d.today { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
-html.v2 .cal-d.fin.today, html.v2 .cal-d.race.today { color: var(--acc-ink); }
-html.v2 .cal-key { display: flex; justify-content: center; gap: 16px; margin: 8px 0 0; font-size: 11px; color: var(--mut); }
-html.v2 .cal-key span { display: inline-flex; align-items: center; gap: 6px; }
-html.v2 .cal-key i { width: 11px; height: 11px; border-radius: 50%; display: grid; place-items: center; }
-html.v2 .cal-key .k-on { border: 1.5px solid var(--accb); } html.v2 .cal-key .k-fin { background: var(--acc); }
-html.v2 .cal-key .k-race { width: 13px; height: 13px; color: var(--acct); } html.v2 .cal-key .k-race svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+html.v2 .cal .cal-d.today { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); color: var(--ink); font-weight: 800; }
+html.v2 .cal .cal-d.fin.today, html.v2 .cal .cal-d.race.today { color: var(--acc-ink); }
 html.v2 .p2-hero { margin-top: 10px; padding: 14px 16px 15px; }
 html.v2 .p2-hero.hot h2 { font-size: 19px; }
 html.v2 .p2-hero.hot p:not(.eyebrow) { margin-top: 4px; font-size: 13px; line-height: 1.4; }
@@ -3577,7 +3573,7 @@ var Core = (function () {
     S.just = '';
   }
 
-  /* ---------- updated plan page (config plan2), second version: a month calendar, the next workout, then what's coming ----------
+  /* ---------- updated plan page (config plan2): a one-week calendar to flip through, the next workout, then what's coming ----------
      Workout days are ringed in gold on the calendar and fill in when done; tapping one opens the workout pop-up, which with plan2
      also holds the distance, time and notes fields. The level sits behind one small button so the page stays uncluttered. */
   function planSessions(s, t) {
@@ -3588,8 +3584,6 @@ var Core = (function () {
     }
     return all;
   }
-  function monthAdd(ym, n) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n; return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); }
-  function planMonths(s) { var st = trainStart(s); return st && s.raceDay ? [st.slice(0, 7), s.raceDay.slice(0, 7)] : null; }
   function renderPlan2(reg) {
     var s = S.settings, t = loadT(reg), today = todayISO(), all = planSessions(s, t), nx = nextWorkout(t, s), n = countDone(t), byDate = {}, a, i;
     pullT(reg);
@@ -3597,29 +3591,27 @@ var Core = (function () {
     all.forEach(function (q) { if (q.date) byDate[q.date] = q; });
     var cur = null, after = [];
     all.forEach(function (q) { if (nx && q.k === nx.s.key) cur = q; else if (cur && !q.done && after.length < 3) after.push(q); });
-    var range = planMonths(s), cal = '';
-    if (range) {
+    /* One week of the plan at a time; the arrows (or a sideways swipe) flip to the next or previous week. */
+    var st = trainStart(s), cal = '';
+    if (st) {
       var opened = openK ? all.filter(function (q) { return q.k === openK; })[0] : null;
-      if (opened && opened.date) S.planMonth = opened.date.slice(0, 7);
-      var ym = S.planMonth || (cur && cur.date ? cur.date : today).slice(0, 7);
-      if (ym < range[0]) ym = range[0]; if (ym > range[1]) ym = range[1];
-      S.planMonth = ym;
-      var y = +ym.slice(0, 4), mo = +ym.slice(5, 7) - 1, lead = new Date(Date.UTC(y, mo, 1)).getUTCDay(), len = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), cells = '', d;
-      for (i = 0; i < lead; i++) cells += '<li aria-hidden="true"></li>';
-      for (d = 1; d <= len; d++) {
-        var iso = ym + '-' + (d < 10 ? '0' : '') + d; a = byDate[iso];
-        var isT = iso === today ? ' today' : '';
-        if (iso === s.raceDay) cells += '<li><span class="cal-d race' + isT + '">' + FLAG + '<span class="sr">' + d + ': race day</span></span></li>';
-        else if (a) cells += '<li><button type="button" class="cal-d ' + (a.done ? 'fin' : iso < today ? 'miss' : 'on') + isT + '" data-act="trail-open" data-k="' + a.k + '">' + d + '<span class="sr">: ' + esc(a.s.title) + (a.done ? ', completed' : iso < today ? ', not done yet' : '') + (isT ? ', today' : '') + '</span></button></li>';
-        else cells += '<li><span class="cal-d' + isT + '">' + d + (isT ? '<span class="sr">: today</span>' : '') + '</span></li>';
+      if (opened) S.planWeek = opened.w;
+      var sel = S.planWeek >= 1 && S.planWeek <= 8 ? S.planWeek : (cur ? cur.w : Math.min(8, Math.max(1, currentWeek(s))));
+      S.planWeek = sel;
+      var ws = isoAdd(st, (sel - 1) * 7), raceOff = s.raceDay ? isoDiff(ws, s.raceDay) : -1, nDays = sel === 8 && raceOff > 6 && raceOff < 9 ? raceOff + 1 : 7, cells = '', d;
+      for (d = 0; d < nDays; d++) {
+        var iso = isoAdd(ws, d), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso), num = +m[3], dow = '<small>' + DOW[new Date(Date.UTC(+m[1], +m[2] - 1, num)).getUTCDay()] + '</small>', isT = iso === today ? ' today' : '';
+        a = byDate[iso];
+        if (iso === s.raceDay) cells += '<li><span class="cal-day">' + dow + '<b class="cal-d race' + isT + '">' + FLAG + '</b><span class="sr">' + num + ': race day</span></span></li>';
+        else if (a) cells += '<li><button type="button" class="cal-day" data-act="trail-open" data-k="' + a.k + '">' + dow + '<b class="cal-d ' + (a.done ? 'fin' : iso < today ? 'miss' : 'on') + isT + '">' + num + '</b><span class="sr">: ' + esc(a.s.title) + (a.done ? ', completed' : iso < today ? ', not done yet' : '') + (isT ? ', today' : '') + '</span></button></li>';
+        else cells += '<li><span class="cal-day">' + dow + '<b class="cal-d' + isT + '">' + num + '</b>' + (isT ? '<span class="sr">: today</span>' : '') + '</span></li>';
       }
-      cal = '<section class="card cal" aria-label="Training calendar"><div class="cal-head">' +
-        '<button type="button" class="cal-nav" data-act="plan-month" data-m="-1" aria-label="Previous month"' + (ym <= range[0] ? ' disabled' : '') + '>‹</button>' +
-        '<h2 aria-live="polite">' + MONTHS[mo] + ' ' + y + '</h2>' +
-        '<button type="button" class="cal-nav" data-act="plan-month" data-m="1" aria-label="Next month"' + (ym >= range[1] ? ' disabled' : '') + '>›</button></div>' +
-        '<div class="cal-dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>' +
-        '<ul class="cal-grid">' + cells + '</ul>' +
-        '<p class="cal-key" aria-hidden="true"><span><i class="k-on"></i>Workout</span><span><i class="k-fin"></i>Done</span><span><i class="k-race">' + FLAG + '</i>Race day</span></p></section>';
+      var we = isoAdd(ws, nDays - 1), range = MONTHS[+ws.slice(5, 7) - 1].slice(0, 3) + ' ' + (+ws.slice(8)) + ' – ' + (we.slice(5, 7) === ws.slice(5, 7) ? '' : MONTHS[+we.slice(5, 7) - 1].slice(0, 3) + ' ') + (+we.slice(8));
+      cal = '<section class="card cal" aria-label="Training calendar, one week at a time"><div class="cal-head">' +
+        '<button type="button" class="cal-nav" data-act="plan-week" data-m="-1" aria-label="Previous week"' + (sel <= 1 ? ' disabled' : '') + '>‹</button>' +
+        '<div class="cal-title" aria-live="polite"><h2>' + range + '</h2><p class="caps">Week ' + sel + ' of 8 · ' + WEEKS[sel - 1][0] + '</p></div>' +
+        '<button type="button" class="cal-nav" data-act="plan-week" data-m="1" aria-label="Next week"' + (sel >= 8 ? ' disabled' : '') + '>›</button></div>' +
+        '<ul class="cal-week">' + cells + '</ul></section>';
     }
     var hero;
     if (cur) {
@@ -3715,7 +3707,7 @@ var Core = (function () {
     if (S.view === 'find') { S.errors = {}; }
     if (S.view === 'organizer') enterOrg();
     /* Training opens on the plan unless the trail was asked for. */
-    if (S.view === 'training' && prev !== 'training') { if (!S.keepTrail && !S.openSess) S.trainView = 'plan'; if (!S.openSess) S.planMonth = ''; if (S.trainView === 'trail') S.trailScroll = 'auto'; S.keepTrail = false; }
+    if (S.view === 'training' && prev !== 'training') { if (!S.keepTrail && !S.openSess) S.trainView = 'plan'; if (!S.openSess) S.planWeek = 0; if (S.trainView === 'trail') S.trailScroll = 'auto'; S.keepTrail = false; }
     render();
     window.scrollTo(0, 0);
   }
@@ -3771,6 +3763,17 @@ var Core = (function () {
     var d = e.target;
     if (d && d.classList && d.classList.contains('week')) S.openWeeks[d.getAttribute('data-w')] = d.open;
   }, true);
+  var swipe = null;
+  document.addEventListener('touchstart', function (e) {
+    var c = e.target.closest && e.target.closest('.cal'); swipe = c && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!swipe || !e.changedTouches.length) return;
+    var dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y; swipe = null;
+    if (Math.abs(dx) < 45 || Math.abs(dy) > Math.abs(dx) * .6) return;
+    var to = Math.min(8, Math.max(1, (S.planWeek || 1) + (dx < 0 ? 1 : -1)));
+    if (to !== S.planWeek && S.view === 'training') { S.planWeek = to; S.swiped = dx < 0 ? 'l' : 'r'; render(); }
+  }, { passive: true });
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.id === 'who') { S.who = +t.value || 0; store.set('who', S.who); return render(); }
@@ -3885,7 +3888,7 @@ var Core = (function () {
     if (act === 'see-trail') { S.trainView = 'trail'; S.keepTrail = true; return; }
     if (act === 'plan-open') { var pk = t.getAttribute('data-k'); closeDlg(); S.trainView = 'plan'; S.openSess = pk; S.openWeeks[pk.charAt(1)] = true; render(); var tgt = document.getElementById('s-' + pk); if (tgt) tgt.scrollIntoView({ block: 'center' }); e.preventDefault(); return; }
     if (act === 'rewards') return rewardsDialog();
-    if (act === 'plan-month') { var pm = t.getAttribute('data-m'); S.planMonth = monthAdd(S.planMonth, +pm); render(); var nav = app.querySelector('.cal-nav[data-m="' + pm + '"]'); if (nav && nav.disabled) nav = app.querySelector('.cal-nav:not([disabled])'); if (nav) nav.focus(); return; }
+    if (act === 'plan-week') { var pm = t.getAttribute('data-m'); S.planWeek = Math.min(8, Math.max(1, (S.planWeek || 1) + (+pm))); render(); var nav = app.querySelector('.cal-nav[data-m="' + pm + '"]'); if (nav && nav.disabled) nav = app.querySelector('.cal-nav:not([disabled])'); if (nav) nav.focus(); return; }
     if (act === 'plan-level') return levelDialog();
     if (act === 'plan-info') return planInfo(t.getAttribute('data-k'));
     if (act === 'wk-open') { var ok = t.getAttribute('data-k'); S.openSess = S.openSess === ok ? '' : ok; S.cheer = 0; render(); var back = app.querySelector('[data-act="wk-open"][data-k="' + ok + '"]'); if (back) back.focus(); return; }
