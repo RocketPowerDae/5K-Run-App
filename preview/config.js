@@ -5,6 +5,8 @@ window.T31_CONFIG = {
   /* preview: sign-ups stay on this device. demo: the live event settings, since no sheet is connected. */
   preview: true,
   demo: { regOpens: "2026-12-09", regCloses: "2027-01-29", shirtPrice: "18", shirtDeadline: "2027-01-05" },
+  /* fit: on iPad and Mac screens the layout is shown larger, as tall as the screen allows. */
+  fit: true,
   sheetUrl: "",
   /* Payment links. {amount} is replaced with the guest's amount.
      A link entered in Organizer > Settings takes priority over these. */

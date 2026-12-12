@@ -1424,8 +1424,8 @@ html.v2 .gifts .choice b { font-size: 15px; }
 html.v2 .gifts .gift-main small { color: var(--acct); font-weight: 600; }
 html.v2 .gifts .gift-main input:checked + span small { color: var(--acc-ink); }
 /* landing-page logo: as large as the screen's height allows with everything still in one view (December 11) */
-html.v2 .arch-logo { width: 128px; width: clamp(104px, calc((100svh - var(--rest, 548px)) * 1.06), var(--logo-max, 190px)); max-width: 62%; }
-@media (max-height: 640px) { html.v2 .arch-logo { width: clamp(84px, calc((100svh - var(--rest, 548px)) * 1.06), 190px); } }
+html.v2 .arch-logo { width: 128px; width: clamp(104px, calc((100svh / var(--z, 1) - var(--rest, 548px)) * 1.06), var(--logo-max, 190px)); max-width: 62%; }
+@media (max-height: 640px) { html.v2 .arch-logo { width: clamp(84px, calc((100svh / var(--z, 1) - var(--rest, 548px)) * 1.06), 190px); } }
 @media (min-width: 700px) { html.v2 .arch-logo { --rest: 596px; --logo-max: 240px; } }
 html.v2 #app.tabbed .arch-logo { --logo-max: 128px; }
 /* ---------- light mode: the few things colour names alone don't cover (December 11) ---------- */
@@ -1461,12 +1461,19 @@ html.v2 .tfinish svg { width: 17px; height: 17px; }
 html.v2 .tn.now::before { inset: 3px; }
 /* ---------- bigger logo on iPad and Mac (December 12) ---------- */
 @media (min-width: 700px) {
-  html.v2 .arch-logo { --logo-max: 280px; width: clamp(140px, calc((100svh - var(--rest, 596px)) * 1.06), var(--logo-max)); }
+  html.v2 .arch-logo { --logo-max: 280px; width: clamp(140px, calc((100svh / var(--z, 1) - var(--rest, 596px)) * 1.06), var(--logo-max)); }
   html.v2 #app.tabbed .arch-logo { --logo-max: 190px; width: 190px; }
   html.v2 .topbar-in.logo { min-height: 80px; } html.v2 .brand-logo { height: 64px; }
   html.v2 .sheet-top.logo { padding: 10px 30px 8px; } html.v2 .sheet-logo { height: 68px; }
 }
-@media (min-width: 700px) and (max-height: 640px) { html.v2 .arch-logo { width: clamp(110px, calc((100svh - var(--rest, 596px)) * 1.06), var(--logo-max)); } }
+@media (min-width: 700px) and (max-height: 640px) { html.v2 .arch-logo { width: clamp(110px, calc((100svh / var(--z, 1) - var(--rest, 596px)) * 1.06), var(--logo-max)); } }
+/* ---------- scaled-up layout on iPad and Mac (only where config.js has fit: true) ---------- */
+html.v2[data-z] dialog { max-height: calc(100dvh / var(--z, 1) - 24px); }
+/* same proportions as the phone: the phone's spacing, and a logo that takes the height left over (about half the column) */
+html.v2.big .hero, html.v2.big .hero.hero-app { padding: 14px 0 8px !important; }
+html.v2.big .explore .tile { min-height: 56px; }
+html.v2.big .arch-logo { --rest: 552px; --logo-max: 300px; width: clamp(110px, calc((100svh / var(--z, 1) - var(--rest)) * 1.06), var(--logo-max)); max-width: 58%; }
+html.v2.big #app.tabbed .arch-logo { --logo-max: 190px; width: 190px; }
 
 </style>
 </head>
@@ -1856,6 +1863,18 @@ var Core = (function () {
   var V2 = document.documentElement.classList.contains('v2');
   /* The preview shares a web address with the live app, so it keeps its saved data under its own name. */
   var KEY = V2 && CFG.preview ? 't31p.' : 't31.';
+  /* On iPad and Mac screens the layout is drawn larger, as far as the screen's height and width allow, so it is not a phone-sized
+     column in a big window. The organizer area keeps its normal size. --z lets the stylesheet work in unscaled units. */
+  function fitScreen() {
+    if (!V2 || !CFG.fit) return;
+    var w = window.innerWidth, h = window.innerHeight, z = 1, root = document.documentElement;
+    if (w >= 700 && location.hash.indexOf('#organizer') !== 0) z = Math.max(1, Math.min(w / 570, h / 770, 2));
+    z = Math.round(z * 100) / 100;
+    root.classList.toggle('big', w >= 700 && location.hash.indexOf('#organizer') !== 0);
+    if (String(z) === root.getAttribute('data-z')) return;
+    root.setAttribute('data-z', z); root.style.setProperty('--z', z); root.style.zoom = z > 1 ? z : '';
+  }
+  fitScreen(); window.addEventListener('resize', fitScreen); window.addEventListener('hashchange', fitScreen);
   /* Event facts built into this copy fill in until the organizer saves her own in Settings. */
   function settingsFrom(stored) {
     var out = Core.mergeSettings(stored);
