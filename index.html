@@ -1444,6 +1444,15 @@ html.v2 .org-head a, html.v2 .sync, html.v2 .tabs button, html.v2 .done .paynow 
 html.v2 .org-head .org-links .link { color: var(--mut); }
 html.v2 .done .next li { border-bottom-color: var(--line-soft); }
 html.v2 .badge.on { background: var(--raise); color: var(--ink); }
+/* ---------- one column for every screen (December 12) ----------
+   Every block on every page is the same width: 520px, or the screen minus its gutters when the screen is narrower.
+   Before this the landing blocks, the map, the inner pages, the trail, the bib and the bottom bar each had their own width on an iPad. */
+html.v2 .wrap:not(.wrap-wide), html.v2 .hero .wrap, html.v2 .explore .wrap-tiles, html.v2 .foot .wrap, html.v2 .course .wrap { max-width: calc(520px + 2 * clamp(16px, 4vw, 28px)); }
+html.v2 .hero-app .arch { max-width: none; }
+html.v2 .trail { max-width: none; }
+html.v2 .bibpage .bib, html.v2 .pp .bib { max-width: none; }
+html.v2 .done .bib { max-width: min(83%, 432px); }
+html.v2 .tabbar { max-width: 520px; }
 
 </style>
 </head>
@@ -2200,21 +2209,36 @@ var Core = (function () {
   }
   /* Paid and bib details can change on the organizer's side, so refresh this device's copy quietly. */
   function refreshMine() {
-    var emails = {}, wait = [];
-    S.mine.forEach(function (m) { if (m.email && !emails[m.email]) { emails[m.email] = 1; wait.push(api('lookup', { email: m.email })); } });
-    if (!wait.length || S.minePulled) return;
-    S.minePulled = true;
+    /* Once per visit; after a failed try (no signal), again no sooner than a minute later. */
+    if (S.minePulled || !S.mine.length || (S.mineTried && Date.now() - S.mineTried < 60000)) return;
+    var emails = {}, wait = [], asked = [], before = {};
+    S.mine.forEach(function (m) { before[m.id] = 1; if (m.email && !emails[m.email]) { emails[m.email] = 1; asked.push(m.email); wait.push(api('lookup', { email: m.email })); } });
+    if (!wait.length) return;
+    S.minePulled = true; S.mineTried = Date.now();
     Promise.all(wait).then(function (all) {
-      var changed = false;
-      all.forEach(function (res) {
-        if (!res.ok) return;
+      var changed = false, listed = {};
+      all.forEach(function (res, i) {
+        if (!res.ok) { if (res.error === 'network') S.minePulled = false; return; }
+        listed[asked[i]] = {};
         res.regs.forEach(function (r) {
+          listed[asked[i]][r.id] = 1;
           S.mine.forEach(function (m) {
             if (m.id !== r.id) return;
             ['bib', 'firstName', 'lastName', 'participation', 'shirt', 'shirtSize', 'shirtPaid', 'donation', 'donationPaid'].forEach(function (k) { if (m[k] !== r[k]) { m[k] = r[k]; changed = true; } });
           });
         });
       });
+      /* A registration the sheet answered for and no longer lists (deleted or cancelled there) is dropped from this device.
+         Only with a real sheet, only when the lookup succeeded, never one added while the lookup was on its way,
+         and never one made on this device before a sheet was connected. */
+      var gone = !S.sheetUrl ? [] : S.mine.filter(function (m) { return before[m.id] && !m.local && m.email && listed[m.email] && !listed[m.email][m.id]; });
+      if (gone.length) {
+        S.mine = S.mine.filter(function (m) { return gone.indexOf(m) < 0; });
+        S.who = Math.min(S.who, Math.max(0, S.mine.length - 1)); store.set('who', S.who); store.set('mine', S.mine);
+        toast(gone.length === 1 ? 'A registration saved on this device is no longer on the list.' : 'Registrations saved on this device are no longer on the list.');
+        if (S.view === 'me' || S.view === 'bib' || S.view === 'home' || S.view === 'training') render();
+        return;
+      }
       if (changed) { store.set('mine', S.mine); if (S.view === 'me' || S.view === 'bib' || S.view === 'home') render(); }
     });
   }
@@ -2315,6 +2339,7 @@ var Core = (function () {
   }
   function renderHome() {
     var s = S.settings;
+    if (S.mine.length) refreshMine();
     app.innerHTML = '<a class="skip" href="#main" data-act="skip">Skip to content</a>' + previewStrip() + topbar(true) +
       '<main id="main" class="homepage" tabindex="-1"><div class="hero hero-app on-dark"><div class="wrap">' +
         '<div class="arch">' + STAR + logoImg('arch-logo') + '<h1 class="arch-title art">' + TITLE_ART + '</h1><p class="arch-foot"><span>' + esc(heroFoot(S.settings)[0]) + '</span><i aria-hidden="true"> • </i><span>' + esc(heroFoot(S.settings)[1]) + '</span></p></div>' +
@@ -2567,6 +2592,7 @@ var Core = (function () {
       S.last = { reg: res.reg, duplicate: !!res.duplicate, shirtClosed: !!res.shirtClosed, org: S.orgEntry };
       if (!S.orgEntry) {
         res.reg.email = Core.clean(S.form.email, 120).toLowerCase();
+        if (!S.sheetUrl) res.reg.local = 1;   /* made before any sheet was connected: never dropped by refreshMine */
         if (!S.mine.some(function (m) { return m.id === res.reg.id; })) { S.mine.push(res.reg); }
         S.who = Math.max(0, S.mine.map(function (m) { return m.id; }).indexOf(res.reg.id)); store.set('who', S.who); store.set('mine', S.mine);
         store.del('draft');
@@ -3416,6 +3442,7 @@ var Core = (function () {
 
   function renderTraining() {
     var reg = me(); if (!reg) return renderNoReg('Your training plan');
+    refreshMine();
     if (V2 && S.trainView === 'trail') return renderTrail(reg);
     var s = S.settings, t = loadT(reg), n = countDone(t), pct = Math.round(n / Core.TRAINING_TOTAL * 100), cw = currentWeek(s), today = todayISO(), w, k, html = '';
     pullT(reg);
