@@ -3334,7 +3334,7 @@ var Core = (function () {
       (s.chatLink ? '<p class="chatrow"><a class="link" href="' + esc(s.chatLink) + '" target="_blank" rel="noopener">Open the group chat</a></p>' : '') +
       '</div></main>' + tabbar('me');
   }
-  var TW = 340, TGAP = 46, TTOP = 28, TBOT = 32, TXS = [78, 170, 262];
+  var TW = 340, TGAP = 46, TTOP = 42, TBOT = 32, TXS = [78, 170, 262];   /* TTOP leaves room between the bar above and the week 8 label */
   var REWARD_HINT = ['Any workout', 'All of week 1', '12 workouts', 'Log 1 mile', 'Log 2 miles', 'Log 3.1 miles', 'Both race-week runs'];
   function trailPoint(w, x, H) {
     /* Each week is one row; rows alternate direction, so the path climbs in switchbacks. */
