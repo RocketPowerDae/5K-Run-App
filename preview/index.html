@@ -1567,6 +1567,19 @@ html.v2 .statrow .st-cheer { gap: 5px; padding: 10px 4px; }
 html.v2 .st-cheer .spark { width: 20px; height: 20px; fill: none; stroke: var(--accb); stroke-width: 1.6; stroke-linejoin: round; }
 html.v2 .statrow .st-cheer b { font-size: 11.5px; line-height: 1.15; letter-spacing: .05em; text-transform: uppercase; font-stretch: 112%; }
 html.v2 .statrow .st-cheer span { font-size: 11px; line-height: 1.25; color: var(--ink); }
+/* ---------- the organizer's message as a dismissible notice (December 12) ---------- */
+html.v2 .note2 { margin: 0 0 16px; overflow: hidden; transition: height .3s ease, margin .3s ease, opacity .2s ease; }
+html.v2 .note2.in { animation: note-in .36s ease both; }
+@keyframes note-in { from { max-height: 0; margin-bottom: 0; opacity: 0; transform: translateY(-10px); } to { max-height: 320px; margin-bottom: 16px; opacity: 1; transform: none; } }
+html.v2 .note2.out { height: 0 !important; margin-bottom: 0; opacity: 0; }
+html.v2 .note2-in { display: flex; align-items: flex-start; gap: 12px; padding: 13px 10px 13px 14px; border-radius: 18px; background: var(--paper); border: 1px solid var(--accb); }
+html.v2 .note2-ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: var(--acc-ink); }
+html.v2 .note2-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.v2 .note2-txt { flex: 1; min-width: 0; padding-top: 1px; }
+html.v2 .note2 .caps { margin: 0; font-size: 10px; color: var(--acct); }
+html.v2 .note2-msg { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+html.v2 .note2-x { flex: none; width: 36px; height: 36px; padding: 0 0 2px; border: 0; border-radius: 50%; background: rgb(var(--ov) / .08); color: var(--ink); font: 400 21px/1 var(--sans); }
+@media (prefers-reduced-motion: reduce) { html.v2 .note2 { transition: none; } html.v2 .note2.in { animation: none; } }
 
 </style>
 </head>
@@ -2126,6 +2139,7 @@ var Core = (function () {
   }
 
   function loadEvent() {
+    var noteWas = S.settings.announcement || '';
     return api('event').then(function (res) {
       if (res.ok) {
         S.settings = settingsFrom(res.settings); S.count = res.count; S.state = res.state; S.shirtOpen = res.shirtOpen;
@@ -2135,6 +2149,8 @@ var Core = (function () {
         S.eventError = errText(res);
       }
       if (S.view === 'home' || (S.view === 'register' && S.step === 0 && !S.form.firstName)) render();
+      /* a new or withdrawn message from the organizer shows on the participant pages straight away, unless the person is in the middle of something */
+      else if (V2 && (S.settings.announcement || '') !== noteWas && /^(me|training|bib)$/.test(S.view) && !typing() && !dlg.open) render();
     });
   }
 
@@ -3136,7 +3152,7 @@ var Core = (function () {
         setInput('donationLink', 'Payment link', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'A link from your payment account (Cash App, Stripe, PayPal, and similar). Guests get a pay button that opens it. If your link accepts an amount, put {amount} where it goes.' + (window.T31_CONFIG && window.T31_CONFIG.donationLink ? ' Leave empty to use the built-in link: ' + esc(window.T31_CONFIG.donationLink) : '')) +
         setInput('shirtLink', 'Separate link for shirts', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'Optional. Leave empty to use the link above.')) +
       fold('msg', 'Messages to guests', esc(s.announcement ? 'Announcement is showing' : 'No announcement') + (s.chatLink ? ' · group chat on' : ''),
-        area('announcement', 'Announcement for participants', 'Shown at the top of every participant’s dashboard.') +
+        area('announcement', 'Announcement for participants', 'Shown as a notice at the top of each participant’s pages until they dismiss it.') +
         setInput('chatLink', 'Group chat link', 'inputmode="url" autocapitalize="none" placeholder="https://…"', 'Optional. Adds a “Group chat” button to the dashboard.') +
         setInput('contact', 'Contact line for questions', 'placeholder="Text Mariah at …"', 'Shown publicly at the bottom of the event page.')) +
       fold('waiver', 'Waiver', 'Draft wording. Review before sharing.',
@@ -3365,7 +3381,19 @@ var Core = (function () {
       return '<a href="#' + t[0] + '"' + (on === t[0] ? ' aria-current="page"' : '') + '>' + ICONS[t[1]] + '<span>' + t[2] + '</span></a>';
     }).join('') + '</nav>';
   }
-  function whoSwitch() {
+  /* The organizer's message as a notice at the top of each participant page (new look). It pushes the page down, and the × puts it
+     away for good on this device; a different message shows again. It slides in the first time it appears in a visit. */
+  var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 2H5l1.500-2zM10 20.500a2.200 2.200 0 0 0 4 0"/></svg>';
+  function noteBanner() {
+    var msg = S.settings.announcement;
+    if (!V2 || !msg || store.get('noteSeen', '') === msg) return '';
+    var first = S.noteShown !== msg; S.noteShown = msg;
+    return '<section class="note2' + (first ? ' in' : '') + '" aria-label="Message from the organizer"><div class="note2-in"><span class="note2-ic">' + BELL + '</span>' +
+      '<div class="note2-txt"><p class="caps">From the organizer</p><p class="note2-msg">' + esc(msg) + '</p></div>' +
+      '<button type="button" class="note2-x" data-act="note-close" aria-label="Dismiss this message">×</button></div></section>';
+  }
+  function whoSwitch() { return noteBanner() + whoPick(); }
+  function whoPick() {
     if (S.mine.length < 2) return '';
     return '<div class="field who-switch"><label for="who">Viewing</label><select class="select" id="who">' + S.mine.map(function (m, i) {
       return '<option value="' + i + '"' + (me() === m ? ' selected' : '') + '>' + esc(m.firstName + ' ' + m.lastName) + ' · bib ' + esc(bibNo(m.bib)) + '</option>';
@@ -3481,7 +3509,6 @@ var Core = (function () {
     app.innerHTML = previewStrip() + topbar() + '<main class="pp home2" id="main"><div class="wrap">' + whoSwitch() +
       '<header class="hello"><div><p class="hello-hi">Hello,</p><h1 tabindex="-1">' + esc(reg.firstName) + '</h1></div>' +
         '<a class="bibchip" href="#bib"><span>Bib</span><b>' + esc(bibNo(reg.bib)) + '</b></a></header>' +
-      (s.announcement ? '<section class="card note" aria-label="Announcement"><p class="caps eyebrow">From the organizer</p><p>' + esc(s.announcement) + '</p></section>' : '') +
       next +
       '<ul class="statrow" aria-label="Progress"><li class="st-ring">' + ring(pct, 'Training completed') + '<span>' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts</span></li>' + (CFG.dash2 ? '<li class="st-cheer">' + SPARK + '<b>You got this</b><span>One workout at a time</span></li>' : race) +
         '<li><b>' + earned + '<small>/' + ms.length + '</small></b><span>rewards</span></li></ul>' +
@@ -3994,6 +4021,15 @@ var Core = (function () {
     if (act === 'rewards') return rewardsDialog();
     if (act === 'plan-week') { var pm = t.getAttribute('data-m'); S.planWeek = Math.min(8, Math.max(1, (S.planWeek || 1) + (+pm))); S.openDay = ''; S.cheer = 0; render(); var nav = app.querySelector('.cal-nav[data-m="' + pm + '"]'); if (nav && nav.disabled) nav = app.querySelector('.cal-nav:not([disabled])'); if (nav) nav.focus(); return; }
     if (act === 'plan-level') return levelDialog();
+    if (act === 'note-close') {
+      var nb = t.closest('.note2'); store.set('noteSeen', S.settings.announcement || '');
+      if (nb) {
+        var head = app.querySelector('main h1'); if (head) head.focus({ preventScroll: true });
+        nb.style.height = nb.offsetHeight + 'px'; nb.offsetHeight; nb.classList.add('out');
+        setTimeout(function () { if (nb.parentNode) nb.parentNode.removeChild(nb); }, window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320);
+      }
+      return;
+    }
     if (act === 'plan-nextweek') {
       S.planWeek = Math.min(8, (S.planWeek || 1) + 1); S.openDay = ''; S.cheer = 0; render(); window.scrollTo(0, 0);
       var nb = app.querySelector('.p2-nextbtn') || app.querySelector('.cal-nav:not([disabled])'); if (nb) nb.focus({ preventScroll: true });
