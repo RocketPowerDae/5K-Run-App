@@ -2120,7 +2120,7 @@ var Core = (function () {
   }
   function deadlineNote(plan) {
     var d = S.settings.shirtDeadline;
-    return plan.shirtOwed && d ? 'Pay by ' + esc(longDate(d)) + ' to keep your shirt order.' : '';
+    return plan.shirtOwed && d ? 'Pay by ' + esc(longDate(d)) + ', to keep your shirt order.' : '';
   }
   function lapsedNote() { return 'Shirt order cancelled. It wasn’t paid by ' + esc(longDate(S.settings.shirtDeadline)) + '.'; }
   /* Opening the pay link is all the app can see. From then on the payment shows as pending until an organizer confirms it. */
@@ -2192,7 +2192,7 @@ var Core = (function () {
     if (key === 'details') return '<p class="lede-in">A birthday 5K celebrating 31 years of life, health, friendship, family, and new beginnings through movement and community. Nobody has to be fast.</p><dl class="facts">' +
           '<div><dt class="caps">When</dt><dd>' + esc(dateLine(s)) + (tentative ? '<small>Saturday morning. Exact date to be announced.</small>' : '<small>Check-in ' + esc(s.checkInTime) + ' · Start ' + esc(s.startTime) + '</small>') + '</dd></div>' +
           '<div><dt class="caps">Where</dt><dd>' + (s.venue ? esc(s.venue.split(',')[0]) + (s.venue.indexOf(',') > 0 ? '<small>' + esc(s.venue.slice(s.venue.indexOf(',') + 1).trim()) + '</small>' : '') + (mapLink() ? '<small><a href="' + esc(mapLink()) + '" target="_blank" rel="noopener">Directions</a></small>' : '') : 'Nashville, Tennessee<small>Park to be announced.</small>') + '</dd></div>' +
-          '<div><dt class="caps">Distance</dt><dd>5K (3.1 miles)<small>Runners, joggers, and walkers all welcome.</small></dd></div>' +
+          '<div><dt class="caps">Distance</dt><dd>5K (3.1 miles)<small>Runners, joggers, and walkers are all welcome.</small></dd></div>' +
           '<div><dt class="caps">Cost</dt><dd>Free<small>' + (s.donationsOn === 'yes' ? 'Donations are optional: ' + (suggestedGift() ? esc(Core.moneyText(suggestedGift())) + ', or any amount you choose.' : 'give any amount you choose.') : 'No fee to take part.') + (s.shirtsOn === 'yes' ? (shirtFree(s) ? ' The official shirt is free.' : ' The official shirt is optional and paid for separately.') : '') + '</small></dd></div>' +
           '<div><dt class="caps">Timing</dt><dd>Hand-timed<small>Volunteers record your finish with a stopwatch. No chips.</small></dd></div>' +
       '</dl>';
@@ -2224,7 +2224,7 @@ var Core = (function () {
         '<details><summary>Do I have to run?</summary><p>No. Choose run, jog, or walk when you register. Everyone covers the same 3.1 miles and earns the same medal.</p></details>' +
         '<details><summary>How are times recorded?</summary><p>By hand. One clock starts with the group, and volunteers note each bib number and time at the finish. It’s a fun run, so times are approximate.</p></details>' +
         '<details><summary>Can kids take part?</summary><p>Yes. A parent or guardian registers anyone under 18 and signs the waiver for them.</p></details>' +
-        '<details><summary>What if the weather is bad?</summary><p>If conditions look unsafe, the run may be postponed or cancelled. You’ll hear by email or text at the contact details you register with.</p></details>' +
+        '<details><summary>What if the weather is bad?</summary><p>If conditions look unsafe, the run may be postponed or cancelled. You’ll hear by email or text, using the contact details you gave at registration.</p></details>' +
         '<details><summary>Who sees my information?</summary><p>Only the event organizer and the volunteers who need it for safety. Nothing you enter is posted publicly, and you choose whether photos of you can be shared.</p></details>' +
       '</div>';
     if (key === 'give') {
@@ -2348,7 +2348,7 @@ var Core = (function () {
         (f.shirt === true ? '<div class="field' + (S.errors.shirtSize ? ' bad' : '') + '"><span class="label" id="l-size">Size</span><div class="choices sizes" role="radiogroup" aria-labelledby="l-size">' +
           sizes.map(function (z) { return '<label class="choice"><input type="radio" name="shirtSize" data-f="shirtSize" value="' + esc(z) + '"' + (f.shirtSize === z ? ' checked' : '') + '><span><b>' + esc(z) + '</b></span></label>'; }).join('') +
           '</div>' + errLine('shirtSize') + '</div>' +
-          '<p class="callout">' + (shirtFree(s) ? 'Pick it up at check-in on race morning.' + (s.shirtDeadline ? ' Shirt orders close ' + esc(longDate(s.shirtDeadline)) + '.' : '') : s.payNote ? esc(s.payNote) : (s.shirtDeadline ? 'Pay by ' + esc(longDate(s.shirtDeadline)) + ' to keep your order.' : 'Shirts are ordered once paid.')) + '</p>' : '');
+          '<p class="callout">' + (shirtFree(s) ? 'Pick it up at check-in on race morning.' + (s.shirtDeadline ? ' Shirt orders close ' + esc(longDate(s.shirtDeadline)) + '.' : '') : s.payNote ? esc(s.payNote) : (s.shirtDeadline ? 'Pay by ' + esc(longDate(s.shirtDeadline)) + ', to keep your order.' : 'Shirts are ordered once paid.')) + '</p>' : '');
     } else if (step === 'donation') {
       var sug = suggestedGift();
       function gift(value, label, small, cls) {
@@ -2371,7 +2371,7 @@ var Core = (function () {
         '<div class="field' + (S.errors.waiverOk ? ' bad' : '') + '"><label class="check"><input type="checkbox" data-f="waiverOk"' + (f.waiverOk ? ' checked' : '') + '><span>I have read this acknowledgment and agree to it.</span></label>' + errLine('waiverOk') + '</div>' +
         fieldHTML('signature', f.ageCategory === 'Under 18' ? 'Parent or guardian signature' : 'Signature', 'autocomplete="name" autocapitalize="words" placeholder="Type full name"') +
         '<div class="field"><label class="check"><input type="checkbox" data-f="photoConsent"' + (f.photoConsent ? ' checked' : '') + '><span><b>Optional:</b> photos and video of me from the event may be shared, including on social media.</span></label>' +
-        '<p class="hint">Untick to stay out of shared photos.</p></div>';
+        '<p class="hint">Uncheck to stay out of shared photos.</p></div>';
     } else {
       var list = steps();
       function row(label, value, stepName) {
@@ -2580,7 +2580,7 @@ var Core = (function () {
     }
     app.innerHTML = previewStrip() + '<div class="flow" role="main"><div class="wrap"><a class="flow-back" href="#home">← Event page</a>' +
       '<form class="sheet" id="find" novalidate><div class="sheet-top logo"><img class="sheet-logo" src="img/logo.webp" alt="The Thirty-One Run" width="640" height="604"></div><div class="sheet-body">' +
-      '<h1 tabindex="-1">Find my bib</h1><p class="lede">Enter the email address used to register. Everyone registered with it will show.</p>' +
+      '<h1 tabindex="-1">Find my bib</h1><p class="lede">Enter the email address used to register. Everyone registered with it will appear.</p>' +
       '<div class="field' + (S.errors.find ? ' bad' : '') + '"><label for="find-email">Email</label><input class="input" id="find-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" value="' + esc(S.findEmail) + '">' + errLine('find') + '</div>' +
       '<div class="nav solo"><button class="btn" type="submit"' + (S.submitting ? ' disabled' : '') + '>' + (S.submitting ? 'Looking…' : 'Find my bib') + '</button></div>' + out +
       '</div></form></div></div>';
@@ -3046,16 +3046,16 @@ var Core = (function () {
       effort: 'Easy. You could hold a conversation the whole way.' }
   };
   function wk(min) { return [min + '-minute walk', min + ' minutes', 'Walk for ' + min + ' minutes at a steady, comfortable pace.']; }
-  function iv(total, jog, walk) { return [total + ' minutes of jog and walk', total + ' minutes', 'Alternate ' + jog + ' of easy jogging with ' + walk + ' minutes of walking. Repeat until you reach ' + total + ' minutes.']; }
+  function iv(total, jog, walk) { return [total + '-minute jog and walk', total + ' minutes', 'Alternate ' + jog + ' of easy jogging with ' + walk + ' minutes of walking. Repeat until you reach ' + total + ' minutes.']; }
   function rn(min) { return [min + '-minute easy run', min + ' minutes', 'Run for ' + min + ' minutes at an easy, relaxed pace. Walk breaks are fine.']; }
   var PLAN = {
     walk: [
       [wk(20), wk(20), wk(20)], [wk(25), wk(25), wk(25)], [wk(30), wk(30), wk(30)],
-      [wk(25), wk(25), ['30 to 35-minute walk', '30–35 minutes', 'Your longest walk so far: 30 to 35 minutes at a steady pace.']],
-      [wk(25), wk(30), ['35 to 40-minute walk', '35–40 minutes', 'Walk for 35 to 40 minutes. Ease off the pace if you need to, and keep going.']],
-      [wk(30), wk(30), ['40 to 45-minute walk', '40–45 minutes', 'Walk for 40 to 45 minutes. This is close to race-day time on your feet.']],
+      [wk(25), wk(25), ['30- to 35-minute walk', '30–35 minutes', 'Your longest walk so far: 30 to 35 minutes at a steady pace.']],
+      [wk(25), wk(30), ['35- to 40-minute walk', '35–40 minutes', 'Walk for 35 to 40 minutes. Ease off the pace if you need to, and keep going.']],
+      [wk(30), wk(30), ['40- to 45-minute walk', '40–45 minutes', 'Walk for 40 to 45 minutes. This is close to race-day time on your feet.']],
       [wk(30), wk(30), ['Practice walk toward 3.1 miles', 'Up to 3.1 miles', 'Walk toward the full 3.1 miles. Stop earlier if you need to. Getting close counts.']],
-      [wk(20), ['15 to 20-minute easy walk', '15–20 minutes', 'A short, relaxed walk to stay loose before race day.']]
+      [wk(20), ['15- to 20-minute easy walk', '15–20 minutes', 'A short, relaxed walk to stay loose before race day.']]
     ],
     walkjog: [
       [iv(20, '1 minute', 2), iv(20, '1 minute', 2), iv(20, '1 minute', 2)],
@@ -3063,15 +3063,15 @@ var Core = (function () {
       [iv(28, '2 minutes', 2), iv(28, '2 minutes', 2), iv(28, '2 minutes', 2)],
       [iv(24, '2 minutes', 2), iv(24, '2 minutes', 2), iv(30, '3 minutes', 2)],
       [iv(25, '3 minutes', 2), iv(25, '3 minutes', 2), iv(35, '4 minutes', 2)],
-      [iv(24, '4 minutes', 2), iv(24, '4 minutes', 2), ['2 to 2.5-mile walk/jog', '2–2.5 miles', 'Cover 2 to 2.5 miles, jogging and walking in whatever mix feels comfortable.']],
+      [iv(24, '4 minutes', 2), iv(24, '4 minutes', 2), ['2- to 2.5-mile walk/jog', '2–2.5 miles', 'Cover 2 to 2.5 miles, jogging and walking in whatever mix feels comfortable.']],
       [iv(25, '4 minutes', 2), iv(25, '4 minutes', 2), ['Practice toward 3.1 miles', 'Up to 3.1 miles', 'Work toward the full 3.1 miles using the jog and walk intervals that suit you.']],
       [iv(20, '2 minutes', 2), iv(15, '2 minutes', 2)]
     ],
     run: [
       [rn(20), rn(20), rn(20)], [rn(25), rn(25), rn(25)], [rn(30), rn(30), rn(30)],
-      [rn(20), rn(25), ['Easy 2 to 2.5-mile run', '2–2.5 miles', 'Run 2 to 2.5 miles at an easy pace.']],
+      [rn(20), rn(25), ['Easy 2- to 2.5-mile run', '2–2.5 miles', 'Run 2 to 2.5 miles at an easy pace.']],
       [rn(25), rn(25), ['Easy 2.5-mile run', '2.5 miles', 'Run 2.5 miles at an easy pace.']],
-      [rn(25), rn(25), ['Easy 2.5 to 3-mile run', '2.5–3 miles', 'Run 2.5 to 3 miles. Keep it relaxed all the way through.']],
+      [rn(25), rn(25), ['Easy 2.5- to 3-mile run', '2.5–3 miles', 'Run 2.5 to 3 miles. Keep it relaxed all the way through.']],
       [rn(20), rn(25), ['Comfortable practice 5K', '3.1 miles', 'Run the full 3.1 miles at a comfortable effort. This is practice, not a race.']],
       [rn(20), rn(15)]
     ]
@@ -3200,7 +3200,7 @@ var Core = (function () {
 
 
   /* ---------------- new look: dashboard, heart trail ---------------- */
-  var HEART = '<svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6s-7.6-4.7-7.6-10.4A4.4 4.4 0 0 1 12 7.5a4.400 4.400 0 0 1 7.600 2.700c0 5.700-7.600 10.400-7.600 10.400z"/></svg>';
+  var HEART = '<svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l2.64 5.36 5.91.86-4.28 4.17 1.01 5.89L12 16.9l-5.28 2.78 1.01-5.89-4.28-4.17 5.91-.86z"/></svg>';
   var FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4.5h11.500l-2.300 3.500 2.300 3.500H6"/></svg>';
   var MEDAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l4 6 4-6"/><circle cx="12" cy="15" r="5.500"/><path d="M12 12.700l.800 1.600 1.700.200-1.300 1.200.300 1.700-1.500-.800-1.500.800.300-1.700-1.300-1.200 1.700-.200z"/></svg>';
   function trailNodes(s, t) {
@@ -3237,14 +3237,14 @@ var Core = (function () {
     var wk = Math.min(8, Math.max(1, cw)), wkNodes = nodes.filter(function (x) { return x.w === wk; });
     var race = !days ? '' : days.over ? '<li><b>' + (days.today ? 'Today' : 'Done') + '</b><span>race day</span></li>' : '<li><b>' + days.d + '</b><span>days to race</span></li>';
     app.innerHTML = previewStrip() + topbar() + '<main class="pp home2" id="main"><div class="wrap">' + whoSwitch() +
-      '<header class="hello"><div><p class="hello-hi">Hello</p><h1 tabindex="-1">' + esc(reg.firstName) + '</h1></div>' +
+      '<header class="hello"><div><p class="hello-hi">Hello,</p><h1 tabindex="-1">' + esc(reg.firstName) + '</h1></div>' +
         '<a class="bibchip" href="#bib"><span>Bib</span><b>' + esc(bibNo(reg.bib)) + '</b></a></header>' +
       (s.announcement ? '<section class="card note" aria-label="Announcement"><p class="caps eyebrow">From the organizer</p><p>' + esc(s.announcement) + '</p></section>' : '') +
       next +
       '<ul class="statrow" aria-label="Progress"><li class="st-ring">' + ring(pct, 'Training completed') + '<span>' + n + ' of ' + Core.TRAINING_TOTAL + ' workouts</span></li>' + race +
         '<li><b>' + earned + '<small>/' + ms.length + '</small></b><span>rewards</span></li></ul>' +
       '<a class="card trailcard" href="#training" data-act="see-trail"><span class="tc-text"><span class="caps eyebrow">Your trail · Week ' + wk + '</span>' +
-        '<b>' + wkNodes.filter(function (x) { return x.done; }).length + ' of ' + wkNodes.length + ' hearts this week</b></span>' +
+        '<b>' + wkNodes.filter(function (x) { return x.done; }).length + ' of ' + wkNodes.length + ' stars this week</b></span>' +
         '<span class="mini-hearts" aria-hidden="true">' + wkNodes.map(function (x) { return '<i class="' + (x.done ? 'on' : '') + '">' + HEART + '</i>'; }).join('') + '</span>' + ARROW + '</a>' +
       payPanel(reg) +
       (s.chatLink ? '<p class="chatrow"><a class="link" href="' + esc(s.chatLink) + '" target="_blank" rel="noopener">Open the group chat</a></p>' : '') +
@@ -3285,9 +3285,9 @@ var Core = (function () {
     }
     var nx = nodes[pos], days = countParts(s), bar, earned = ms.filter(function (m) { return m[1]; }).length;
     if (nx) {
-      bar = '<div class="trail-cta"><div><small>' + (nx.date === today ? 'Today' : 'Next heart') + ' · Week ' + nx.w + '</small><b>' + esc(nx.s.title) + '</b></div><button type="button" class="btn btn-gold" data-act="tick" data-k="' + nx.k + '">Mark complete</button></div>';
+      bar = '<div class="trail-cta"><div><small>' + (nx.date === today ? 'Today' : 'Next star') + ' · Week ' + nx.w + '</small><b>' + esc(nx.s.title) + '</b></div><button type="button" class="btn btn-gold" data-act="tick" data-k="' + nx.k + '">Mark complete</button></div>';
     } else {
-      bar = '<div class="trail-cta"><div><small>All ' + nodes.length + ' hearts earned</small><b>See you at the start line.</b></div></div>';
+      bar = '<div class="trail-cta"><div><small>All ' + nodes.length + ' stars earned</small><b>See you at the start line.</b></div></div>';
     }
     app.innerHTML = previewStrip() + topbar() + '<main class="pp trailpage" id="main"><div class="wrap">' + whoSwitch() +
       '<div class="trailhead"><h1 tabindex="-1">Your trail</h1>' + trainSeg('trail') + '</div>' +
@@ -3419,7 +3419,7 @@ var Core = (function () {
     items.push('<li><b>Taking part:</b> ' + esc(reg.participation) + '</li>');
     if (reg.shirt) items.push('<li><b>Shirt:</b> size ' + esc(reg.shirtSize) + (shirtFree(s) ? '' : shirtSettled(reg) ? (reg.shirtPaid ? ' · paid' : ' · included with your donation') : shirtLapsed(reg) ? ' · order cancelled' : (shirtCost(reg.donation) === 0 ? ' · included once your donation arrives' : ' · not yet paid')) + '</li>');
     if (reg.donation > 0) items.push('<li><b>Donation:</b> ' + esc(Core.moneyText(reg.donation)) + (reg.donationPaid ? ' · received, thank you' : ' · pledged') + '</li>');
-    items.push('<li><b>Race morning:</b> pick up this bib at check-in' + (s.checkInTime ? ' from ' + esc(s.checkInTime) : '') + ' and pin it to your front.</li>');
+    items.push('<li><b>Race morning:</b> pick up this bib at check-in' + (s.checkInTime ? ', starting at ' + esc(s.checkInTime) + ',' : '') + ' and pin it to the front of your shirt.</li>');
     var pay = payPanel(reg);
     if (V2) {
       var shirtChip = !reg.shirt || shirtFree(s) ? '' : shirtSettled(reg) ? (reg.shirtPaid ? ['good', 'Paid'] : ['good', 'Included']) : shirtLapsed(reg) ? ['warn', 'Order cancelled'] : (shirtCost(reg.donation) === 0 ? ['wait', 'Included with donation'] : ['warn', 'Not paid yet']);
@@ -3429,7 +3429,7 @@ var Core = (function () {
         '<dl class="card bibfacts">' + fact('Name', esc(reg.firstName + ' ' + reg.lastName)) + fact('Taking part', esc(reg.participation)) +
           (reg.shirt ? fact('Shirt', 'Size ' + esc(reg.shirtSize), shirtChip) : '') +
           (reg.donation > 0 ? fact('Donation', esc(Core.moneyText(reg.donation)), reg.donationPaid ? ['good', 'Received'] : ['wait', 'Pledged']) : '') + '</dl>' +
-        '<p class="card bibnote">' + ICONS.clock + '<span><b>Race morning</b>Pick up this bib at check-in' + (s.checkInTime ? ' from ' + esc(s.checkInTime) : '') + ' and pin it to your front.</span></p>' +
+        '<p class="card bibnote">' + ICONS.clock + '<span><b>Race morning</b>Pick up this bib at check-in' + (s.checkInTime ? ', starting at ' + esc(s.checkInTime) + ',' : '') + ' and pin it to the front of your shirt.</span></p>' +
         '</div></main>' + tabbar('bib');
       return;
     }
@@ -3673,8 +3673,8 @@ var Core = (function () {
       if (installEvt) { var ev = installEvt; installEvt = null; ev.prompt(); return; }
       dlg.innerHTML = '<div class="dlg-head"><h2>Add to your home screen</h2><button class="dlg-x" data-act="close-dlg" aria-label="Close">×</button></div>' +
         '<div class="dlg-body">' + (/^https?:$/.test(location.protocol) ? '' : '<p class="callout">This works once the app is published at a web address.</p>') +
-        '<dl><div class="dl"><dt>iPhone or iPad</dt><dd>Open this page in Safari, tap the Share button, then choose “Add to Home Screen”.</dd></div>' +
-        '<div class="dl"><dt>Android</dt><dd>Open this page in Chrome, tap the menu (three dots), then choose “Add to Home screen” or “Install app”.</dd></div>' +
+        '<dl><div class="dl"><dt>iPhone or iPad</dt><dd>Open this page in Safari, tap the Share button, then choose “Add to Home Screen.”</dd></div>' +
+        '<div class="dl"><dt>Android</dt><dd>Open this page in Chrome, tap the menu (three dots), then choose “Add to Home screen” or “Install app.”</dd></div>' +
         '<div class="dl"><dt>Computer</dt><dd>In Chrome or Edge, use the install button at the right end of the address bar.</dd></div></dl></div>';
       return openDlg();
     }
