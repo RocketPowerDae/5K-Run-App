@@ -4,6 +4,8 @@
 window.T31_CONFIG = {
   /* fit: on iPad and Mac screens the layout is shown larger, as tall as the screen allows. */
   fit: true,
+  /* plan2: the updated one-week-at-a-time training plan page. */
+  plan2: true,
   sheetUrl: "https://script.google.com/macros/s/AKfycbwp17JUqJoNc1KgtZYzXwD5hO-9Zil2XpbRJpoBhz9ea-tcLVZLnBhgwQeFEBApLKh_/exec",
   /* Payment links. {amount} is replaced with the guest's amount.
      A link entered in Organizer > Settings takes priority over these. */

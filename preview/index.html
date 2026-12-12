@@ -1551,6 +1551,8 @@ html.v2 .rw-grid li.on { border-color: #E6C37E; background: radial-gradient(90% 
 html.v2 .rw-grid li.on img { filter: none; opacity: 1; }
 html.v2 .rw-grid li.on small { color: #E6C37E; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; }
 html.v2 .rw-foot { display: block; width: 100%; height: auto; margin: 14px 0 2px; }
+/* more room between the course map and the tiles under it (December 12) */
+html.v2 .course + .explore { padding-top: 20px; }
 
 </style>
 </head>
@@ -3318,12 +3320,12 @@ var Core = (function () {
     for (k in d) far = Math.max(far, Number(d[k].miles) || 0);
     return [
       ['First Workout Complete', n >= 1, 'Finish any workout.'],
-      ['Week One Complete', !!(d.w1s1 && d.w1s2 && d.w1s3), 'Finish all three Week 1 sessions.'],
+      ['Week One Complete', !!(d.w1s1 && d.w1s2 && d.w1s3), 'Finish all three Week 1 workouts.'],
       ['Halfway There', n >= 12, 'Finish 12 workouts.'],
       ['1 Mile Complete', far >= 1, 'Record a distance of 1 mile or more.'],
       ['2 Miles Complete', far >= 2, 'Record a distance of 2 miles or more.'],
-      ['First Practice 5K', far >= 3.1, 'Record a distance of 3.1 miles.'],
-      ['Race Ready', !!(d.w8s1 && d.w8s2), 'Finish both Race Week sessions.']
+      ['First Practice 5K', far >= 3.1, 'Record a distance of 3.1 miles or more.'],
+      ['Race Ready', !!(d.w8s1 && d.w8s2), 'Finish both Race Week workouts.']
     ];
   }
   function tick(k) {
