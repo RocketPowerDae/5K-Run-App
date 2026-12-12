@@ -9,6 +9,9 @@ window.T31_CONFIG = {
   fit: true,
   /* plan2: the updated one-week-at-a-time training plan page. */
   plan2: true,
+  /* dash2: the dashboard shows an encouraging tile and a countdown clock. timeZone: the event's own zone, so the clock is right for guests elsewhere. */
+  dash2: true,
+  timeZone: "America/Chicago",
   sheetUrl: "",
   /* Payment links. {amount} is replaced with the guest's amount.
      A link entered in Organizer > Settings takes priority over these. */
