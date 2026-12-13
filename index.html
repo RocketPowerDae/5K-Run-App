@@ -1588,6 +1588,10 @@ html.v2 .caldlg .cal-what b { display: block; font: 700 18px/1.2 var(--serif); f
 html.v2 .caldlg .cal-what span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.4; color: var(--mut); }
 html.v2 .caldlg .btn + .btn { margin-top: 10px; }
 html.v2 .caldlg .hint { margin: 14px 0 2px; }
+/* the registered card's link row: Register another person on the left, Add to calendar on the right */
+html.v2 .mine .mine-links { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+html.v2 .mine .mine-links .link { min-height: 26px; padding: 0; font-size: 13px; color: var(--mut); text-decoration: underline; text-underline-offset: 3px; }
+html.v2 .mine .mine-links .link:only-child { margin-left: auto; }
 
 </style>
 </head>
@@ -2212,7 +2216,7 @@ var Core = (function () {
     if (S.state === 'open') {
       main = '<a class="btn btn-gold" href="#register">Register now' + ARROW + '</a>';
       status = 'Free to join' + (s.regCloses && s.regMode !== 'open' ? ' · Registration closes ' + esc(longDate(s.regCloses)) : '');
-      if (S.count > 0 && parseInt(s.capacity, 10) > 0) status += '<br>' + S.count + ' of ' + esc(parseInt(s.capacity, 10)) + ' spots claimed';
+      if (!V2 && S.count > 0 && parseInt(s.capacity, 10) > 0) status += '<br>' + S.count + ' of ' + esc(parseInt(s.capacity, 10)) + ' spots claimed';
     } else if (S.state === 'not_open') {
       main = off('Opens ' + esc(longDate(s.regOpens).replace(/, \d{4}$/, '')));
       status = 'Registration opens ' + esc(longDate(s.regOpens)) + '. It’s free to join.';
@@ -2269,7 +2273,12 @@ var Core = (function () {
     return '<div class="mine"><h2 class="caps">You’re registered</h2><ul>' + S.mine.map(function (m, i) {
       return '<li><span><span class="bibno">' + esc(bibNo(m.bib)) + '</span><b>' + esc(m.firstName + ' ' + m.lastName) + '</b></span>' +
         '<button class="link" data-act="show-mine" data-i="' + i + '">View bib</button></li>';
-    }).join('') + '</ul>' + (V2 ? '' : '<a class="btn btn-gold btn-block" href="#me" style="margin-top:12px">Open my dashboard' + ARROW + '</a>') + (canRegister() ? '<p class="hero-find"><a href="#register">Register another person</a></p>' : '') + '</div>';
+    }).join('') + '</ul>' + (V2 ? '' : '<a class="btn btn-gold btn-block" href="#me" style="margin-top:12px">Open my dashboard' + ARROW + '</a>') + mineLinks() + '</div>';
+  }
+  /* Under the registered names: register someone else, and (new look) add the race to a calendar. */
+  function mineLinks() {
+    var reg = canRegister() ? '<a href="#register">Register another person</a>' : '', cal = V2 && calFacts() ? '<button type="button" class="link" data-act="cal">Add to calendar</button>' : '';
+    return reg || cal ? '<p class="hero-find' + (cal ? ' mine-links' : '') + '">' + reg + cal + '</p>' : '';
   }
   /* ---------------- payments: links out to the organizer's own checkout ---------------- */
   /* A payment link set in Organizer > Settings wins; otherwise the one built into config.js is used. */
