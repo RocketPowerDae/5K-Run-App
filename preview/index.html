@@ -2787,7 +2787,7 @@ var Core = (function () {
       (items.length ? '<ul class="next">' + items.join('') + '</ul>' : '') +
       (S.last.org
         ? '<div class="hero-actions"><button class="btn" data-act="another">Add another person</button><a class="btn btn-line" href="#organizer" data-act="clear-last">Back to organizer</a></div>'
-        : '<a class="btn btn-gold btn-block" href="#me" data-act="clear-last" style="margin-top:18px">Go to dashboard' + ARROW + '</a>' +
+        : '<a class="btn btn-gold btn-block" href="' + (V2 ? '#home' : '#me') + '" data-act="clear-last" style="margin-top:18px">' + (V2 ? 'Go to the event page' : 'Go to dashboard') + ARROW + '</a>' +
           '<p class="done-extra"><button type="button" class="link" data-act="another">Register another person</button></p>') +
       '</div></div>';
   }
@@ -3820,8 +3820,9 @@ var Core = (function () {
   function route() {
     var h = (location.hash || '').replace('#', '');
     var prev = S.view;
-    /* Someone already registered on this device lands on their dashboard, like opening an app. */
-    if (!h && S.mine.length) h = 'me';
+    /* New look: someone already registered on this device starts on the event page (it shows their registration and the menu bar).
+       The old look opens their dashboard. */
+    if (!h && S.mine.length && !V2) h = 'me';
     S.view = ['register', 'find', 'organizer', 'me', 'training', 'bib'].indexOf(h) >= 0 ? h : 'home';
     if (S.view !== 'register' && prev === 'register') { S.orgEntry = false; }
     if (S.view === 'register' && prev !== 'register' && !S.orgEntry && !S.last) {
@@ -4117,7 +4118,7 @@ var Core = (function () {
     if (act === 'claim') {
       var got = S.findResults[+t.getAttribute('data-i')]; got.email = S.findEmail.toLowerCase();
       S.mine = S.mine.filter(function (m) { return m.id !== got.id; }); S.mine.push(got); S.who = S.mine.length - 1;
-      store.set('mine', S.mine); store.set('who', S.who); location.hash = '#me'; return;
+      store.set('mine', S.mine); store.set('who', S.who); location.hash = V2 ? '#home' : '#me'; return;
     }
     if (act === 'close-dlg') return closeDlg();
     if (act === 'tab') { S.tab = t.getAttribute('data-tab'); store.set('tab', S.tab); S.q = ''; return renderOrg(); }
