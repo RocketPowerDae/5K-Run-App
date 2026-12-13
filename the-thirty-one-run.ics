@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Thirty-One Run//the31run.com//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:the-thirty-one-run-2027-02-06@the31run.com
+DTSTAMP:20261212T000000Z
+DTSTART:20270206T140000Z
+DTEND:20270206T160000Z
+SUMMARY:The Thirty-One Run: Mariah’s Birthday 5K
+LOCATION:Orchard Bend Park\, 5605 Pettus Rd\, Antioch\, TN
+DESCRIPTION:31 years. 3.1 miles. One celebration.\nCheck-in 
+ opens at 7:00 AM. Race start at 8:00 AM.\nhttps://the31run.
+ com/
+URL:https://the31run.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:The Thirty-One Run is tomorrow
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:The Thirty-One Run starts at 8:00 AM
+TRIGGER:-PT90M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

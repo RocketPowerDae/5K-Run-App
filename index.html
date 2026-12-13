@@ -1579,6 +1579,15 @@ html.v2 .note2 .caps { margin: 0; font-size: 10px; color: var(--acct); }
 html.v2 .note2-msg { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 html.v2 .note2-x { flex: none; width: 36px; height: 36px; padding: 0 0 2px; border: 0; border-radius: 50%; background: rgb(var(--ov) / .08); color: var(--ink); font: 400 21px/1 var(--sans); }
 @media (prefers-reduced-motion: reduce) { html.v2 .note2 { transition: none; } html.v2 .note2.in { animation: none; } }
+/* ---------- add to calendar (December 12) ---------- */
+html.v2 .cal-ic { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html.v2 .clock-cal { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; margin-top: 10px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--accb); background: transparent; color: var(--acct); font: 700 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+html.v2 .done .done-cal { margin-top: 10px; gap: 9px; }
+html.v2 .caldlg .cal-what { margin: 2px 0 16px; padding: 13px 14px; border-radius: 14px; background: rgb(var(--ov) / .05); border: 1px solid var(--line-soft); }
+html.v2 .caldlg .cal-what b { display: block; font: 700 18px/1.2 var(--serif); font-stretch: 112%; }
+html.v2 .caldlg .cal-what span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.4; color: var(--mut); }
+html.v2 .caldlg .btn + .btn { margin-top: 10px; }
+html.v2 .caldlg .hint { margin: 14px 0 2px; }
 
 </style>
 </head>
@@ -2786,7 +2795,7 @@ var Core = (function () {
       (items.length ? '<ul class="next">' + items.join('') + '</ul>' : '') +
       (S.last.org
         ? '<div class="hero-actions"><button class="btn" data-act="another">Add another person</button><a class="btn btn-line" href="#organizer" data-act="clear-last">Back to organizer</a></div>'
-        : '<a class="btn btn-gold btn-block" href="' + (V2 ? '#home' : '#me') + '" data-act="clear-last" style="margin-top:18px">' + (V2 ? 'Go to the event page' : 'Go to dashboard') + ARROW + '</a>' +
+        : '<a class="btn btn-gold btn-block" href="' + (V2 ? '#home' : '#me') + '" data-act="clear-last" style="margin-top:18px">' + (V2 ? 'Go to the event page' : 'Go to dashboard') + ARROW + '</a>' + (V2 ? calButton('btn btn-line btn-block done-cal') : '') +
           '<p class="done-extra"><button type="button" class="link" data-act="another">Register another person</button></p>') +
       '</div></div>';
   }
@@ -3436,12 +3445,53 @@ var Core = (function () {
     return { d: Math.floor(sec / 86400), h: Math.floor(sec % 86400 / 3600), m: Math.floor(sec % 3600 / 60), s: sec % 60 };
   }
   function two(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* ---------------- add to calendar ---------------- */
+  /* The race as a calendar entry. Apple Calendar and Outlook take a calendar file: the published copy carries one (CFG.cal.file), and a
+     plain link to it is what an iPhone opens most reliably. If the organizer has since changed the date, time or place, the app writes the
+     same file itself from the current settings. Google Calendar takes a link. Nothing about the person is put in either. */
+  function calFacts() {
+    var s = S.settings, at = raceInstant(s); if (!CFG.cal || !at || at < Date.now()) return null;
+    var url = CFG.cal.url || 'https://the31run.com/';
+    return { start: at, end: at + 2 * 3600000, title: 'The Thirty-One Run: Mariah’s Birthday 5K', where: s.venue || '', url: url, startTime: s.startTime || '',
+      notes: '31 years. 3.1 miles. One celebration.\n' + (s.checkInTime ? 'Check-in opens at ' + s.checkInTime + '. ' : '') + 'Race start at ' + (s.startTime || '') + '.\n' + url };
+  }
+  function calStamp(ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'); }
+  function icsText(f) {   /* build.py writes the published file with the same words: keep the two alike */
+    function e(v) { return String(v).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Thirty-One Run//the31run.com//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+      'UID:the-thirty-one-run-' + S.settings.raceDay + '@the31run.com', 'DTSTAMP:20261212T000000Z', 'DTSTART:' + calStamp(f.start), 'DTEND:' + calStamp(f.end),
+      'SUMMARY:' + e(f.title), 'LOCATION:' + e(f.where), 'DESCRIPTION:' + e(f.notes), 'URL:' + f.url,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e('The Thirty-One Run is tomorrow'), 'TRIGGER:-P1D', 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e('The Thirty-One Run starts at ' + f.startTime), 'TRIGGER:-PT90M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'], out = [];
+    lines.forEach(function (ln) { while (ln.length > 60) { out.push(ln.slice(0, 60)); ln = ' ' + ln.slice(60); } out.push(ln); });
+    return out.join('\r\n') + '\r\n';
+  }
+  function calFileOk() { var c = CFG.cal, s = S.settings; return !!(c && c.file && s.raceDay === c.raceDay && (s.startTime || '') === c.startTime && (s.venue || '') === c.venue && (s.checkInTime || '') === c.checkIn); }
+  function calGoogle(f) {
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(f.title) + '&dates=' + calStamp(f.start) + '%2F' + calStamp(f.end) +
+      '&details=' + encodeURIComponent(f.notes) + '&location=' + encodeURIComponent(f.where);
+  }
+  var CAL_IC = '<svg class="cal-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M12 12.700v5M9.500 15.200h5"/></svg>';
+  function calButton(cls) { return calFacts() ? '<button type="button" class="' + cls + '" data-act="cal">' + CAL_IC + 'Add to calendar</button>' : ''; }
+  function calDialog() {
+    var f = calFacts(), s = S.settings; if (!f) return;
+    var zone = (CFG.timeZone || 'America/Chicago') === 'America/Chicago' ? ' Central' : '';
+    var file = calFileOk() ? 'href="' + esc(CFG.cal.file) + '"' : 'href="data:text/calendar;charset=utf-8,' + encodeURIComponent(icsText(f)) + '" download="the-thirty-one-run.ics"';
+    dlg.innerHTML = '<div class="dlg-head"><h2>Add to calendar</h2><button class="dlg-x" data-act="close-dlg" aria-label="Close">×</button></div>' +
+      '<div class="dlg-body caldlg"><div class="cal-what"><b>Mariah’s Birthday 5K</b><span>' + esc(s.eventDate || longDate(s.raceDay)) + ' · ' + esc(s.startTime) + zone + '</span>' +
+      (s.venue ? '<span>' + esc(s.venue) + '</span>' : '') + '</div>' +
+      '<a class="btn btn-gold btn-block" ' + file + ' data-act="close-dlg-go">Apple Calendar or Outlook' + ARROW + '</a>' +
+      '<a class="btn btn-line btn-block" href="' + esc(calGoogle(f)) + '" target="_blank" rel="noopener" data-act="close-dlg-go">Google Calendar' + ARROW + '</a>' +
+      '<p class="hint">' + (s.checkInTime ? 'Check-in opens at ' + esc(s.checkInTime) + '. ' : '') + 'The Apple and Outlook entry reminds you the day before and on race morning.</p></div>';
+    openDlg();
+  }
   function clockCard(s) {
     var c = clockParts(s); if (!c) return '';
     var label = 'Race day · ' + esc(dayLabel(s.raceDay)) + (s.startTime ? ' · ' + esc(s.startTime) : '');
     if (c.over) return c.today ? '<section class="card clock" aria-label="Race day"><p class="caps">' + label + '</p><p class="clock-msg">It’s race day. Enjoy every step.</p></section>' : '';
     return '<section class="card clock" aria-label="Countdown to race day"><p class="caps">' + label + '</p>' +
-      '<div class="clock-nums" aria-hidden="true"><div><b id="ck-d">' + c.d + '</b><span>days</span></div><div><b id="ck-h">' + two(c.h) + '</b><span>hrs</span></div><div><b id="ck-m">' + two(c.m) + '</b><span>min</span></div><div><b id="ck-s">' + two(c.s) + '</b><span>sec</span></div></div>' +
+      '<div class="clock-nums" aria-hidden="true"><div><b id="ck-d">' + c.d + '</b><span>days</span></div><div><b id="ck-h">' + two(c.h) + '</b><span>hrs</span></div><div><b id="ck-m">' + two(c.m) + '</b><span>min</span></div><div><b id="ck-s">' + two(c.s) + '</b><span>sec</span></div></div>' + calButton('clock-cal') +
       '<p class="sr">' + c.d + (c.d === 1 ? ' day' : ' days') + ' and ' + c.h + (c.h === 1 ? ' hour' : ' hours') + ' until race day.</p></section>';
   }
   setInterval(function () {
@@ -4019,6 +4069,7 @@ var Core = (function () {
     if (act === 'see-trail') { S.trainView = 'trail'; S.keepTrail = true; return; }
     if (act === 'plan-open') { var pk = t.getAttribute('data-k'); closeDlg(); S.trainView = 'plan'; S.openSess = pk; S.openWeeks[pk.charAt(1)] = true; render(); var tgt = document.getElementById('s-' + pk); if (tgt) tgt.scrollIntoView({ block: 'center' }); e.preventDefault(); return; }
     if (act === 'rewards') return rewardsDialog();
+    if (act === 'cal') return calDialog();
     if (act === 'plan-week') { var pm = t.getAttribute('data-m'); S.planWeek = Math.min(8, Math.max(1, (S.planWeek || 1) + (+pm))); S.openDay = ''; S.cheer = 0; render(); var nav = app.querySelector('.cal-nav[data-m="' + pm + '"]'); if (nav && nav.disabled) nav = app.querySelector('.cal-nav:not([disabled])'); if (nav) nav.focus(); return; }
     if (act === 'plan-level') return levelDialog();
     if (act === 'note-close') {
