@@ -3453,23 +3453,28 @@ var Core = (function () {
   function calFacts() {
     var s = S.settings, at = raceInstant(s); if (!CFG.cal || !at || at < Date.now()) return null;
     var url = CFG.cal.url || 'https://the31run.com/';
-    return { start: at, end: at + 2 * 3600000, title: 'The Thirty-One Run: Mariah’s Birthday 5K', where: s.venue || '', url: url, startTime: s.startTime || '',
+    var t = raceTarget(s), wall = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate(), t.getHours(), t.getMinutes());   /* the clock time at the event */
+    return { start: at, end: at + 2 * 3600000, wallStart: calStamp(wall).slice(0, -1), wallEnd: calStamp(wall + 2 * 3600000).slice(0, -1), central: (CFG.timeZone || 'America/Chicago') === 'America/Chicago', title: 'The Thirty-One Run: Mariah’s Birthday 5K', where: s.venue || '', url: url, startTime: s.startTime || '',
       notes: '31 years. 3.1 miles. One celebration.\n' + (s.checkInTime ? 'Check-in opens at ' + s.checkInTime + '. ' : '') + 'Race start at ' + (s.startTime || '') + '.\n' + url };
   }
   function calStamp(ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'); }
+  /* The entry is written in Central time, the event's own zone, so a calendar shows "8:00 AM CST" and not a time in GMT. */
+  var CAL_ZONE = ['BEGIN:VTIMEZONE', 'TZID:America/Chicago', 'BEGIN:STANDARD', 'DTSTART:20071104T020000', 'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU', 'TZOFFSETFROM:-0500', 'TZOFFSETTO:-0600', 'TZNAME:CST', 'END:STANDARD',
+    'BEGIN:DAYLIGHT', 'DTSTART:20070311T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU', 'TZOFFSETFROM:-0600', 'TZOFFSETTO:-0500', 'TZNAME:CDT', 'END:DAYLIGHT', 'END:VTIMEZONE'];
   function icsText(f) {   /* build.py writes the published file with the same words: keep the two alike */
     function e(v) { return String(v).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
-    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Thirty-One Run//the31run.com//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
-      'UID:the-thirty-one-run-' + S.settings.raceDay + '@the31run.com', 'DTSTAMP:20261212T000000Z', 'DTSTART:' + calStamp(f.start), 'DTEND:' + calStamp(f.end),
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Thirty-One Run//the31run.com//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'].concat(f.central ? CAL_ZONE : [], ['BEGIN:VEVENT',
+      'UID:the-thirty-one-run-' + S.settings.raceDay + '@the31run.com', 'DTSTAMP:20261213T020000Z', 'SEQUENCE:1',
+      f.central ? 'DTSTART;TZID=America/Chicago:' + f.wallStart : 'DTSTART:' + calStamp(f.start), f.central ? 'DTEND;TZID=America/Chicago:' + f.wallEnd : 'DTEND:' + calStamp(f.end),
       'SUMMARY:' + e(f.title), 'LOCATION:' + e(f.where), 'DESCRIPTION:' + e(f.notes), 'URL:' + f.url,
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e('The Thirty-One Run is tomorrow'), 'TRIGGER:-P1D', 'END:VALARM',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e('The Thirty-One Run starts at ' + f.startTime), 'TRIGGER:-PT90M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'], out = [];
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e('The Thirty-One Run starts at ' + f.startTime), 'TRIGGER:-PT90M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR']), out = [];
     lines.forEach(function (ln) { while (ln.length > 60) { out.push(ln.slice(0, 60)); ln = ' ' + ln.slice(60); } out.push(ln); });
     return out.join('\r\n') + '\r\n';
   }
   function calFileOk() { var c = CFG.cal, s = S.settings; return !!(c && c.file && s.raceDay === c.raceDay && (s.startTime || '') === c.startTime && (s.venue || '') === c.venue && (s.checkInTime || '') === c.checkIn); }
   function calGoogle(f) {
-    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(f.title) + '&dates=' + calStamp(f.start) + '%2F' + calStamp(f.end) +
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(f.title) + '&dates=' + (f.central ? f.wallStart + '%2F' + f.wallEnd + '&ctz=America%2FChicago' : calStamp(f.start) + '%2F' + calStamp(f.end)) +
       '&details=' + encodeURIComponent(f.notes) + '&location=' + encodeURIComponent(f.where);
   }
   var CAL_IC = '<svg class="cal-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M12 12.700v5M9.500 15.200h5"/></svg>';
