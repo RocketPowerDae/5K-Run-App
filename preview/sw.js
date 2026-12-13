@@ -1,5 +1,5 @@
 /* The Thirty-One Run: keeps the app opening when the connection is poor or gone. */
-const CACHE = 't31p-66ee4892c6';
+const CACHE = 't31p-7064ba70ea';
 const HOME = new URL(self.registration.scope).pathname;
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "fonts/archivo-latin-wdth-normal.woff2", "fonts/montserrat-latin-400-normal.woff2", "fonts/montserrat-latin-500-normal.woff2", "fonts/montserrat-latin-600-normal.woff2", "fonts/montserrat-latin-700-normal.woff2", "fonts/montserrat-latin-800-normal.woff2", "fonts/montserrat-latin-900-normal.woff2", "fonts/playfair-display-latin-400-italic.woff2", "fonts/playfair-display-latin-500-italic.woff2", "fonts/playfair-display-latin-500-normal.woff2", "fonts/playfair-display-latin-600-italic.woff2", "fonts/playfair-display-latin-600-normal.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "img/31-mark.jpg", "img/bib-top-gold.webp", "img/logo-ink.webp", "img/logo.webp", "img/map-dark.webp", "img/map-light.webp", "img/rw-1.webp", "img/rw-2.webp", "img/rw-3.webp", "img/rw-4.webp", "img/rw-5.webp", "img/rw-6.webp", "img/rw-7.webp", "img/rw-foot.webp", "img/share.jpg"];
 
@@ -21,6 +21,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if ('t31p' === 't31' && (url.pathname.startsWith(HOME + 'preview/') || url.pathname.startsWith(HOME + 'old/'))) return;   // the new-look preview is a separate app in its own folder
+
+  if (url.pathname.endsWith('.ics')) return;             // the calendar file goes straight to the phone's calendar, never into the saved copy of the app
 
   const page = req.mode === 'navigate';
   const fresh = page || url.pathname.endsWith('/config.js');

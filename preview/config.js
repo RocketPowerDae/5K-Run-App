@@ -12,6 +12,9 @@ window.T31_CONFIG = {
   /* dash2: the dashboard shows an encouraging tile and a countdown clock. timeZone: the event's own zone, so the clock is right for guests elsewhere. */
   dash2: true,
   timeZone: "America/Chicago",
+  /* cal: "Add to calendar". file is the race as a calendar file; the other values are what it was written from, so the app
+     can tell when Organizer > Settings has since changed them and write the entry itself instead. */
+  cal: {"file": "the-thirty-one-run.ics", "raceDay": "2027-02-06", "startTime": "8:00 AM", "venue": "Orchard Bend Park, 5605 Pettus Rd, Antioch, TN", "checkIn": "7:00 AM", "url": "https://the31run.com/"},
   sheetUrl: "",
   /* Payment links. {amount} is replaced with the guest's amount.
      A link entered in Organizer > Settings takes priority over these. */
